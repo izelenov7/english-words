@@ -23,3 +23,6 @@ coverage
 # Local env files
 .env
 .env.local
+
+# Артефакты поиска изображений (дизайн-референсы)
+image-search/
