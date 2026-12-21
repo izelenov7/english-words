@@ -65,6 +65,16 @@ describe('seed', () => {
     expect(await db.words.count()).toBe(180);
     expect((await getProgress(1))?.due_at).toBe(12345); // прогресс сохранён
   });
+
+  it('синхронизация контента: старый формат перевода обновляется со сидом', async () => {
+    await seedWordsIfEmpty();
+    // имитируем строку со старым форматом «а, б, в»
+    await db.words.update(61, { russian: 'деньги, деньги' });
+    expect((await getWordById(61))?.russian).toBe('деньги, деньги');
+
+    await seedWordsIfEmpty();
+    expect((await getWordById(61))?.russian).toBe('деньги'); // восстановлено со сидом
+  });
 });
 
 describe('слова', () => {

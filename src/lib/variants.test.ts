@@ -64,7 +64,7 @@ describe('buildRussianVariants — варианты ответа EN→RU (Шаг
 
     expect(variants).toHaveLength(4);
     expect(new Set(variants).size).toBe(4); // уникальны
-    expect(variants).toContain('задержка, откладывать');
+    expect(variants).toContain('задержка / откладывать');
   });
 
   it('дистракторы — русские переводы других слов, не повторяют правильный', () => {

@@ -42,23 +42,31 @@ function promptOf(word: Word, direction: WordDirection): string {
 
 /**
  * Строка 1 карточки раскрытия — формат из ТЗ, адаптированный под
- * направление; ключевые слова (пара переводов) выделены жирным.
+ * направление. Жирным выделяется только английское слово (изучаемый
+ * термин), русский перевод — обычным шрифтом.
  */
 function revealLine1(word: Word, direction: WordDirection) {
-  const [first, second] =
-    direction === 'ru-en'
-      ? [word.russian, word.english_primary]
-      : [word.english_primary, word.russian];
+  const english = <span className="font-bold text-slate-900">{word.english_primary}</span>;
   const alts =
-    direction === 'ru-en' && word.english_alternatives.length > 0
-      ? word.english_alternatives.join(' / ')
-      : null;
+    word.english_alternatives.length > 0 ? (
+      <span className="text-slate-500"> / {word.english_alternatives.join(' / ')}</span>
+    ) : null;
+
+  if (direction === 'ru-en') {
+    return (
+      <>
+        <span className="text-slate-700">{word.russian}</span>
+        <span className="text-slate-400"> — </span>
+        {english}
+        {alts}
+      </>
+    );
+  }
   return (
     <>
-      <span className="font-bold text-slate-900">{first}</span>
+      {english}
       <span className="text-slate-400"> — </span>
-      <span className="font-bold text-slate-900">{second}</span>
-      {alts && <span className="text-slate-500"> / {alts}</span>}
+      <span className="text-slate-700">{word.russian}</span>
     </>
   );
 }

@@ -12,7 +12,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 1,
     level: 'A1',
-    russian: 'задержка, откладывать',
+    russian: 'задержка / откладывать',
     english_primary: 'delay',
     english_alternatives: [],
     example_en: 'The storm delayed our flight by two hours.',
@@ -74,7 +74,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 6,
     level: 'A1',
-    russian: 'пересадка, трансфер',
+    russian: 'пересадка / трансфер',
     english_primary: 'transfer',
     english_alternatives: ['change'],
     example_en: 'We have a two-hour transfer in Istanbul.',
@@ -87,7 +87,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 7,
     level: 'A1',
-    russian: 'чек, квитанция',
+    russian: 'чек / квитанция',
     english_primary: 'receipt',
     english_alternatives: [],
     example_en: 'Keep the receipt if you want a refund.',
@@ -199,7 +199,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 16,
     level: 'A1',
-    russian: 'аренда, арендовать, снимать жильё',
+    russian: 'аренда / арендовать',
     english_primary: 'rent',
     english_alternatives: [],
     example_en: 'We rent a flat near the metro.',
@@ -211,7 +211,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 17,
     level: 'A1',
-    russian: 'залог, депозит',
+    russian: 'залог / депозит',
     english_primary: 'deposit',
     english_alternatives: [],
     example_en: 'You have to pay a deposit when you rent a flat.',
@@ -272,7 +272,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 22,
     level: 'A1',
-    russian: 'вымотанный, измождённый',
+    russian: 'вымотанный / измождённый',
     english_primary: 'exhausted',
     english_alternatives: [],
     example_en: 'After the ten-hour flight I was exhausted.',
@@ -284,7 +284,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 23,
     level: 'A1',
-    russian: 'расстроенный, раздражённый',
+    russian: 'расстроенный / раздражённый',
     english_primary: 'frustrated',
     english_alternatives: [],
     example_en: 'I got frustrated when the internet stopped working.',
@@ -297,7 +297,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 24,
     level: 'A1',
-    russian: 'тревожный, нервничающий',
+    russian: 'тревожный / нервничающий',
     english_primary: 'anxious',
     english_alternatives: [],
     example_en: 'I always feel anxious before exams.',
@@ -310,7 +310,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 25,
     level: 'A1',
-    russian: 'брать взаймы, одалживать себе',
+    russian: 'брать взаймы / одалживать себе',
     english_primary: 'borrow',
     english_alternatives: ['lend'],
     example_en: 'Can I borrow your umbrella?',
@@ -323,7 +323,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 26,
     level: 'A1',
-    russian: 'давать взаймы, одалживать',
+    russian: 'давать взаймы / одалживать',
     english_primary: 'lend',
     english_alternatives: ['borrow'],
     example_en: 'My brother lent me his bike.',
@@ -362,7 +362,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 29,
     level: 'A1',
-    russian: 'помнить, вспоминать',
+    russian: 'помнить / вспоминать',
     english_primary: 'remember',
     english_alternatives: ['remind'],
     example_en: 'Do you remember the name of that café?',
@@ -390,7 +390,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 31,
     level: 'A2',
-    russian: 'подобрать, забрать, ухватить (навык)',
+    russian: 'подобрать / забрать',
     english_primary: 'pick up',
     english_alternatives: [],
     example_en: 'Can you pick me up at the airport at six?',
@@ -403,7 +403,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 32,
     level: 'A2',
-    russian: 'высадить, оставить по пути',
+    russian: 'высадить / оставить по пути',
     english_primary: 'drop off',
     english_alternatives: [],
     example_en: "I'll drop you off at the station.",
@@ -427,7 +427,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 34,
     level: 'A2',
-    russian: 'надеть, включить (свет, телевизор)',
+    russian: 'надеть / включить (свет, телевизор)',
     english_primary: 'put on',
     english_alternatives: [],
     example_en: "Put on your coat — it's cold outside.",
@@ -476,7 +476,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 38,
     level: 'A2',
-    russian: 'бросить, сдаться',
+    russian: 'бросить / сдаться',
     english_primary: 'give up',
     english_alternatives: [],
     example_en: "Don't give up — your English is getting better.",
@@ -489,7 +489,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 39,
     level: 'A2',
-    russian: 'узнать, выяснить',
+    russian: 'узнать / выяснить',
     english_primary: 'find out',
     english_alternatives: [],
     example_en: 'I need to find out when the shop closes.',
@@ -538,7 +538,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 43,
     level: 'A2',
-    russian: 'записаться, подписаться',
+    russian: 'записаться / подписаться',
     english_primary: 'sign up',
     english_alternatives: [],
     example_en: 'I signed up for a gym near my office.',
@@ -550,7 +550,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 44,
     level: 'A2',
-    russian: 'посмотреть, оценить, выписаться из отеля',
+    russian: 'посмотреть / оценить',
     english_primary: 'check out',
     english_alternatives: [],
     example_en: 'Check out this new café — the coffee is great.',
@@ -575,7 +575,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 46,
     level: 'A2',
-    russian: 'выехать, съехать',
+    russian: 'выехать / съехать',
     english_primary: 'move out',
     english_alternatives: [],
     example_en: 'They moved out because the rent went up.',
@@ -600,7 +600,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 48,
     level: 'A2',
-    russian: 'исчерпать запас, кончиться',
+    russian: 'исчерпать запас / кончиться',
     english_primary: 'run out of',
     english_alternatives: [],
     example_en: "We've run out of bread — I'll buy more.",
@@ -612,7 +612,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 49,
     level: 'A2',
-    russian: 'заботиться о, ухаживать за',
+    russian: 'заботиться о / ухаживать за',
     english_primary: 'take care of',
     english_alternatives: [],
     example_en: "Who will take care of your plants while you're away?",
@@ -624,7 +624,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 50,
     level: 'A2',
-    russian: 'иметь дело с, справляться с',
+    russian: 'иметь дело с / справляться с',
     english_primary: 'deal with',
     english_alternatives: [],
     example_en: "I don't know how to deal with noisy neighbours.",
@@ -649,7 +649,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 52,
     level: 'A2',
-    russian: 'разобраться, понять',
+    russian: 'разобраться / понять',
     english_primary: 'figure out',
     english_alternatives: [],
     example_en: "I can't figure out how this machine works.",
@@ -673,7 +673,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 54,
     level: 'A2',
-    russian: 'отклонить, убавить (громкость)',
+    russian: 'отклонить / убавить (громкость)',
     english_primary: 'turn down',
     english_alternatives: [],
     example_en: 'They turned down our offer.',
@@ -697,7 +697,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 56,
     level: 'A2',
-    russian: 'тусоваться, проводить время вместе',
+    russian: 'тусоваться / проводить время вместе',
     english_primary: 'hang out',
     english_alternatives: [],
     example_en: 'We usually hang out at the park on weekends.',
@@ -745,7 +745,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 60,
     level: 'A2',
-    russian: 'организовать, настроить, установить',
+    russian: 'организовать / настроить',
     english_primary: 'set up',
     english_alternatives: [],
     example_en: 'He set up a meeting for Monday.',
@@ -783,7 +783,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 63,
     level: 'A1',
-    russian: 'врач, доктор',
+    russian: 'врач / доктор',
     english_primary: 'doctor',
     english_alternatives: [],
     example_en: 'You should see a doctor about that cough.',
@@ -807,7 +807,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 65,
     level: 'A1',
-    russian: 'друг, подруга',
+    russian: 'друг / подруга',
     english_primary: 'friend',
     english_alternatives: [],
     example_en: 'She is my best friend since school.',
@@ -831,7 +831,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 67,
     level: 'A1',
-    russian: 'учитель, преподаватель',
+    russian: 'учитель / преподаватель',
     english_primary: 'teacher',
     english_alternatives: [],
     example_en: 'Our teacher explains grammar very clearly.',
@@ -843,7 +843,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 68,
     level: 'A1',
-    russian: 'студент, ученик',
+    russian: 'студент / ученик',
     english_primary: 'student',
     english_alternatives: [],
     example_en: 'He is a student at the university.',
@@ -1095,7 +1095,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 89,
     level: 'A1',
-    russian: 'счастливый, рад',
+    russian: 'счастливый / рад',
     english_primary: 'happy',
     english_alternatives: [],
     example_en: 'I am happy to see you again.',
@@ -1107,7 +1107,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 90,
     level: 'A1',
-    russian: 'грустный, печальный',
+    russian: 'грустный / печальный',
     english_primary: 'sad',
     english_alternatives: [],
     example_en: 'Why do you look so sad today?',
@@ -1119,7 +1119,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 91,
     level: 'A1',
-    russian: 'лёгкий, простой',
+    russian: 'лёгкий / простой',
     english_primary: 'easy',
     english_alternatives: [],
     example_en: 'The test was easier than I expected.',
@@ -1131,7 +1131,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 92,
     level: 'A1',
-    russian: 'сложный, трудный',
+    russian: 'сложный / трудный',
     english_primary: 'difficult',
     english_alternatives: [],
     example_en: 'This word is difficult to remember.',
@@ -1167,7 +1167,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 95,
     level: 'A1',
-    russian: 'дорогой, недешёвый',
+    russian: 'дорогой / недешёвый',
     english_primary: 'expensive',
     english_alternatives: [],
     example_en: 'The hotel was too expensive for us.',
@@ -1299,7 +1299,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 106,
     level: 'A1',
-    russian: 'говорить, разговаривать',
+    russian: 'говорить / разговаривать',
     english_primary: 'speak',
     english_alternatives: [],
     example_en: 'Do you speak English?',
@@ -1347,7 +1347,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 110,
     level: 'A1',
-    russian: 'жить, проживать',
+    russian: 'жить / проживать',
     english_primary: 'live',
     english_alternatives: [],
     example_en: 'They live near the river.',
@@ -1371,7 +1371,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 112,
     level: 'A1',
-    russian: 'гулять, ходить пешком',
+    russian: 'гулять / ходить пешком',
     english_primary: 'walk',
     english_alternatives: [],
     example_en: 'I walk to work in twenty minutes.',
@@ -1431,7 +1431,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 117,
     level: 'A1',
-    russian: 'учить, изучать',
+    russian: 'учить / изучать',
     english_primary: 'learn',
     english_alternatives: [],
     example_en: 'We learn ten new words a day.',
@@ -1455,7 +1455,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 119,
     level: 'A1',
-    russian: 'отвечать, ответ',
+    russian: 'отвечать / ответ',
     english_primary: 'answer',
     english_alternatives: [],
     example_en: 'Please answer the question.',
@@ -1516,7 +1516,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 124,
     level: 'A2',
-    russian: 'верить, полагать',
+    russian: 'верить / полагать',
     english_primary: 'believe',
     english_alternatives: [],
     example_en: 'I believe you are right.',
@@ -1528,7 +1528,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 125,
     level: 'A2',
-    russian: 'суметь, успеть',
+    russian: 'суметь / успеть',
     english_primary: 'manage',
     english_alternatives: [],
     example_en: 'I managed to finish on time.',
@@ -1540,7 +1540,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 126,
     level: 'A2',
-    russian: 'предлагать, предложение',
+    russian: 'предлагать / предложение',
     english_primary: 'offer',
     english_alternatives: [],
     example_en: 'They offered me a good price.',
@@ -1564,7 +1564,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 128,
     level: 'A2',
-    russian: 'обеспечивать, предоставлять',
+    russian: 'обеспечивать / предоставлять',
     english_primary: 'provide',
     english_alternatives: [],
     example_en: 'The hotel provides free Wi-Fi.',
@@ -1576,7 +1576,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 129,
     level: 'A2',
-    russian: 'осознать, понять',
+    russian: 'осознать / понять',
     english_primary: 'realize',
     english_alternatives: [],
     example_en: 'I realized my mistake too late.',
@@ -1588,7 +1588,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 130,
     level: 'A2',
-    russian: 'сокращать, уменьшать',
+    russian: 'сокращать / уменьшать',
     english_primary: 'reduce',
     english_alternatives: [],
     example_en: 'We must reduce the cost.',
@@ -1612,7 +1612,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 132,
     level: 'A2',
-    russian: 'советовать, предлагать',
+    russian: 'советовать / предлагать',
     english_primary: 'suggest',
     english_alternatives: [],
     example_en: 'Can you suggest a good hotel?',
@@ -1672,7 +1672,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 137,
     level: 'A2',
-    russian: 'ценить, быть благодарным',
+    russian: 'ценить / быть благодарным',
     english_primary: 'appreciate',
     english_alternatives: [],
     example_en: 'I appreciate your help.',
@@ -1732,7 +1732,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 142,
     level: 'A2',
-    russian: 'решать, решиться',
+    russian: 'решать / решиться',
     english_primary: 'decide',
     english_alternatives: [],
     example_en: 'We decided to go by train.',
@@ -1768,7 +1768,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 145,
     level: 'A2',
-    russian: 'поощрять, вдохновлять',
+    russian: 'поощрять / вдохновлять',
     english_primary: 'encourage',
     english_alternatives: [],
     example_en: 'My teacher encourages me.',
@@ -1792,7 +1792,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 147,
     level: 'A2',
-    russian: 'представлять, воображать',
+    russian: 'представлять / воображать',
     english_primary: 'imagine',
     english_alternatives: [],
     example_en: 'Imagine a world without war.',
@@ -1816,7 +1816,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 149,
     level: 'A2',
-    russian: 'знакомить, представлять',
+    russian: 'знакомить / представлять',
     english_primary: 'introduce',
     english_alternatives: [],
     example_en: 'Let me introduce you to my boss.',
@@ -1840,7 +1840,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 151,
     level: 'A2',
-    russian: 'выполнять, выступать',
+    russian: 'выполнять / выступать',
     english_primary: 'perform',
     english_alternatives: [],
     example_en: 'The band performs on Fridays.',
@@ -1948,7 +1948,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 160,
     level: 'A2',
-    russian: 'добиться успеха, преуспеть',
+    russian: 'добиться успеха / преуспеть',
     english_primary: 'succeed',
     english_alternatives: [],
     example_en: 'If you practise, you will succeed.',
@@ -2068,7 +2068,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 170,
     level: 'A2',
-    russian: 'путешествие, поездка',
+    russian: 'путешествие / поездка',
     english_primary: 'journey',
     english_alternatives: [],
     example_en: 'The journey took three hours.',
@@ -2080,7 +2080,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 171,
     level: 'A2',
-    russian: 'зрители, аудитория',
+    russian: 'зрители / аудитория',
     english_primary: 'audience',
     english_alternatives: [],
     example_en: 'The audience clapped warmly.',

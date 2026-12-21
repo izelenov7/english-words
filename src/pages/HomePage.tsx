@@ -19,21 +19,6 @@ const LEVELS: { id: WordLevel; label: string }[] = [
   { id: 'A2', label: 'A2 · базовый' },
 ];
 
-const PRINCIPLES = [
-  {
-    title: '3 попытки',
-    text: 'Угадали с первого раза — слово уходит надолго. Ошиблись — получили подсказку.',
-  },
-  {
-    title: 'Пример и ассоциация',
-    text: 'Каждое слово — живое предложение и связь, которая помогает запомнить.',
-  },
-  {
-    title: 'Прогресс в браузере',
-    text: 'Даты повторений рассчитывает FSRS и хранит локально, без аккаунтов.',
-  },
-];
-
 /**
  * Титульная страница: hero с динамическими частицами, выбор уровня
  * (A1/A2) и режима, дашборд «к повторению сегодня» и запуск сессии.
@@ -179,22 +164,6 @@ export default function HomePage() {
               Начать тренировку
             </Button>
           </div>
-        </div>
-      </section>
-
-      {/* Карточки-принципы */}
-      <section className="mx-auto max-w-3xl px-4 pb-16">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {PRINCIPLES.map((card) => (
-            <div
-              key={card.title}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <div className="mb-3 size-8 rounded-lg bg-primary/10" />
-              <h2 className="mb-1 text-sm font-bold text-slate-900">{card.title}</h2>
-              <p className="text-sm leading-relaxed text-slate-500">{card.text}</p>
-            </div>
-          ))}
         </div>
       </section>
     </div>
