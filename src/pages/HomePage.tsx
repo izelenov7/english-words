@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppHeader from '@/components/AppHeader';
 import { Button } from '@/components/ui/button';
-import { getDueWords, getSettings, updateSettings } from '@/db/persistence';
+import { getDashboardCounts, getSettings, updateSettings } from '@/db/persistence';
 import type { ExerciseMode } from '@/components/ExerciseFlow';
 
 const MODES: { id: ExerciseMode; label: string }[] = [
@@ -18,11 +18,11 @@ const MODES: { id: ExerciseMode; label: string }[] = [
 export default function HomePage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<ExerciseMode>('ru-en');
-  const [dueCount, setDueCount] = useState<number | null>(null);
+  const [counts, setCounts] = useState<{ due: number; fresh: number } | null>(null);
 
   const reload = useCallback(async () => {
     setMode(getSettings().defaultMode);
-    setDueCount((await getDueWords(Date.now())).length);
+    setCounts(await getDashboardCounts(Date.now()));
   }, []);
 
   useEffect(() => {
@@ -56,18 +56,18 @@ export default function HomePage() {
           {/* Дашборд: к повторению сегодня + выбор режима + старт */}
           <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              {dueCount === 0 ? (
+              {counts !== null && counts.due === 0 && counts.fresh === 0 ? (
                 <div>
                   <p className="text-xl font-bold">На сегодня всё, возвращайтесь позже</p>
                   <p className="text-muted-foreground mt-0.5 text-sm">
-                    Слов к повторению не осталось — прогресс сохранён.
+                    Все запланированные повторения выполнены — прогресс сохранён.
                   </p>
                 </div>
               ) : (
                 <div>
                   <p className="text-muted-foreground text-sm">К повторению сегодня</p>
                   <p className="text-3xl font-bold">
-                    {dueCount === null ? '…' : dueCount}
+                    {counts === null ? '…' : counts.due}
                     <span className="text-muted-foreground ml-2 text-sm font-normal">
                       слов по плану
                     </span>

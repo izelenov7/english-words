@@ -70,6 +70,20 @@ export async function getDueWords(now: number): Promise<Word[]> {
   return words.filter((w): w is Word => w !== undefined);
 }
 
+/**
+ * Счётчики для дашборда главной страницы: сколько слов к повторению
+ * сегодня (due) и сколько свежих (без записи прогресса — их доберёт
+ * сессия, если due не хватит).
+ */
+export async function getDashboardCounts(now: number): Promise<{ due: number; fresh: number }> {
+  const [dueWords, total, withRecord] = await Promise.all([
+    getDueWords(now),
+    db.words.count(),
+    db.progress.count(),
+  ]);
+  return { due: dueWords.length, fresh: Math.max(0, total - withRecord) };
+}
+
 // ─────────────────────────────── Настройки ───────────────────────────────
 
 export const SETTINGS_KEY = 'english-words/settings';
