@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import AppHeader from '@/components/AppHeader';
+import { Button } from '@/components/ui/button';
 import { seedWordsIfEmpty } from '@/db/database';
 import { getAllWords, getSettings } from '@/db/persistence';
 import { getNextDueWords, gradeFromAttempts, reviewWord } from '@/lib/srs';
@@ -16,8 +18,8 @@ interface SessionItem {
 
 /**
  * Режим 1 (Шаг 4): русское слово → английский вариант, 3 попытки.
- * После 3-й неправильной попытки — строгий блок раскрытия ответа.
- * Результат передаётся в планировщик FSRS (gradeFromAttempts → reviewWord).
+ * После ЛЮБОГО исхода (верно или 3 ошибки) — карточка с примером
+ * предложения и ассоциацией. Результат уходит в планировщик FSRS.
  */
 export default function LearnPage() {
   const [session, setSession] = useState<SessionItem[] | null>(null);
@@ -57,15 +59,6 @@ export default function LearnPage() {
     setStatus('answering');
   };
 
-  // Авто-переход к следующему слову после верного ответа
-  useEffect(() => {
-    if (status !== 'correct') return;
-    const timer = setTimeout(() => {
-      resetForNextWord();
-    }, 900);
-    return () => clearTimeout(timer);
-  }, [status]);
-
   const handlePick = (variant: string) => {
     if (!current || status !== 'answering') return;
 
@@ -91,27 +84,30 @@ export default function LearnPage() {
 
   if (session === null) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-8">
-        <p className="text-muted-foreground">Подбираем слова на тренировку…</p>
-      </main>
+      <div className="min-h-svh">
+        <AppHeader />
+        <main className="mx-auto max-w-2xl px-4 py-8">
+          <p className="text-muted-foreground">Подбираем слова на тренировку…</p>
+        </main>
+      </div>
     );
   }
 
   if (finished) {
     return (
-      <main className="mx-auto flex min-h-svh max-w-2xl flex-col items-center justify-center gap-4 px-4 text-center">
-        <p className="text-4xl">✅</p>
-        <h1 className="text-2xl font-bold">Тренировка завершена</h1>
-        <p className="text-muted-foreground">
-          Все слова отработаны, результаты сохранены в браузере.
-        </p>
-        <Link
-          to="/"
-          className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
-        >
-          На главную
-        </Link>
-      </main>
+      <div className="min-h-svh">
+        <AppHeader />
+        <main className="mx-auto flex max-w-2xl flex-col items-center justify-center gap-4 px-4 py-20 text-center">
+          <p className="text-4xl">✅</p>
+          <h1 className="text-2xl font-bold">Тренировка завершена</h1>
+          <p className="text-muted-foreground">
+            Все слова отработаны, результаты сохранены в браузере.
+          </p>
+          <Button asChild>
+            <Link to="/">На главную</Link>
+          </Button>
+        </main>
+      </div>
     );
   }
 
@@ -119,95 +115,95 @@ export default function LearnPage() {
 
   const completed = index + (status !== 'answering' ? 1 : 0);
   const progressPercent = Math.round((completed / session.length) * 100);
+  const showCard = status === 'correct' || status === 'revealed';
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-2xl flex-col px-4 py-6">
-      {/* Прогресс-бар сессии */}
-      <div className="mb-1 flex items-center justify-between text-sm text-muted-foreground">
-        <span>
-          Слово {index + 1} из {session.length}
-        </span>
-        <span>
-          Попытки: {MAX_ATTEMPTS - attempts}/{MAX_ATTEMPTS}
-        </span>
-      </div>
-      <div className="mb-8 h-2 w-full overflow-hidden rounded-full bg-secondary">
-        <div
-          className="h-full rounded-full bg-primary transition-all"
-          style={{ width: `${progressPercent}%` }}
-        />
-      </div>
-
-      {/* Русское слово крупно */}
-      <h1 className="mb-8 text-center text-4xl font-bold tracking-tight sm:text-5xl">
-        {current.russian}
-      </h1>
-
-      {/* Варианты ответа */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {variants.map((variant) => {
-          const isWrong = wrongPicks.includes(variant);
-          const isPrimary = variant === current.english_primary;
-          const showAsCorrect = status === 'correct' && isPrimary;
-          const revealedCorrect = status === 'revealed' && isPrimary;
-
-          let classes =
-            'w-full rounded-lg border border-input bg-background px-4 py-4 text-left text-lg font-medium transition-colors';
-          if (isWrong) {
-            classes += ' border-destructive text-destructive line-through opacity-60';
-          } else if (showAsCorrect || revealedCorrect) {
-            classes += ' border-green-500 bg-green-50 text-green-800';
-          } else if (status === 'answering') {
-            classes += ' hover:bg-accent';
-          } else {
-            classes += ' opacity-60';
-          }
-
-          return (
-            <button
-              key={variant}
-              type="button"
-              className={classes}
-              disabled={status !== 'answering' || isWrong}
-              onClick={() => handlePick(variant)}
-            >
-              {variant}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Экран «Верно» */}
-      {status === 'correct' && (
-        <p className="mt-6 text-center text-lg font-semibold text-green-700">
-          Верно! ✓ Следующее слово…
-        </p>
-      )}
-
-      {/* Блок раскрытия ответа — строгий формат из ТЗ */}
-      {status === 'revealed' && (
-        <div className="mt-6 rounded-lg border border-border bg-card p-4">
-          <p className="mb-3 text-center font-semibold">Правильный ответ:</p>
-          <ol className="space-y-2 text-sm">
-            <li>
-              1. {current.russian} — {current.english_primary}
-              {current.english_alternatives.length > 0 &&
-                ` / ${current.english_alternatives.join(' / ')}`}
-            </li>
-            <li>
-              2. {current.example_en} — {current.example_ru}
-            </li>
-            <li>3. Ассоциация: {current.association}</li>
-          </ol>
-          <button
-            type="button"
-            className="mt-4 w-full rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
-            onClick={resetForNextWord}
-          >
-            Дальше
-          </button>
+    <div className="min-h-svh">
+      <AppHeader />
+      <main className="mx-auto max-w-2xl px-4 py-6">
+        {/* Прогресс-бар сессии */}
+        <div className="mb-1 flex items-center justify-between text-sm text-muted-foreground">
+          <span>
+            Слово {index + 1} из {session.length}
+          </span>
+          <span>
+            Попытки: {MAX_ATTEMPTS - attempts}/{MAX_ATTEMPTS}
+          </span>
         </div>
-      )}
-    </main>
+        <div className="mb-8 h-2 w-full overflow-hidden rounded-full bg-secondary">
+          <div
+            className="h-full rounded-full bg-primary transition-all"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+
+        {/* Русское слово крупно */}
+        <h1 className="mb-8 text-center text-4xl font-bold tracking-tight sm:text-5xl">
+          {current.russian}
+        </h1>
+
+        {/* Варианты ответа */}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {variants.map((variant) => {
+            const isWrong = wrongPicks.includes(variant);
+            const isPrimary = variant === current.english_primary;
+            const showAsCorrect = showCard && isPrimary;
+
+            let classes =
+              'w-full rounded-lg border border-input bg-background px-4 py-4 text-left text-lg font-medium transition-colors';
+            if (isWrong) {
+              classes += ' border-destructive text-destructive line-through opacity-60';
+            } else if (showAsCorrect) {
+              classes += ' border-primary bg-accent text-foreground';
+            } else if (status === 'answering') {
+              classes += ' hover:bg-accent';
+            } else {
+              classes += ' opacity-60';
+            }
+
+            return (
+              <button
+                key={variant}
+                type="button"
+                className={classes}
+                disabled={status !== 'answering' || isWrong}
+                onClick={() => handlePick(variant)}
+              >
+                {variant}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Карточка ответа: пример и ассоциация — всегда, и при верном ответе, и после 3 ошибок */}
+        {showCard && current && (
+          <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-xs">
+            <p
+              className={
+                status === 'correct'
+                  ? 'mb-3 font-bold text-primary'
+                  : 'mb-3 font-bold text-destructive'
+              }
+            >
+              {status === 'correct' ? 'Верно! ✓' : 'Правильный ответ:'}
+            </p>
+            <ol className="space-y-2 text-sm">
+              <li>
+                1. {current.russian} — {current.english_primary}
+                {current.english_alternatives.length > 0 &&
+                  ` / ${current.english_alternatives.join(' / ')}`}
+              </li>
+              <li>
+                2. {current.example_en} — {current.example_ru}
+              </li>
+              <li>3. Ассоциация: {current.association}</li>
+            </ol>
+            <Button className="mt-4 w-full" onClick={resetForNextWord}>
+              Дальше
+            </Button>
+          </div>
+        )}
+      </main>
+    </div>
   );
 }
