@@ -10,7 +10,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 1,
     level: 'A1',
-    russian: 'задержка; откладывать',
+    russian: 'задержка, откладывать',
     english_primary: 'delay',
     english_alternatives: [],
     example_en: 'The storm delayed our flight by two hours.',
@@ -72,7 +72,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 6,
     level: 'A1',
-    russian: 'пересадка; трансфер',
+    russian: 'пересадка, трансфер',
     english_primary: 'transfer',
     english_alternatives: ['change'],
     example_en: 'We have a two-hour transfer in Istanbul.',
@@ -197,7 +197,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 16,
     level: 'A1',
-    russian: 'аренда; арендовать, снимать жильё',
+    russian: 'аренда, арендовать, снимать жильё',
     english_primary: 'rent',
     english_alternatives: [],
     example_en: 'We rent a flat near the metro.',
@@ -388,7 +388,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 31,
     level: 'A2',
-    russian: 'подобрать, забрать; ухватить (навык)',
+    russian: 'подобрать, забрать, ухватить (навык)',
     english_primary: 'pick up',
     english_alternatives: [],
     example_en: 'Can you pick me up at the airport at six?',
@@ -425,7 +425,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 34,
     level: 'A2',
-    russian: 'надеть; включить (свет, телевизор)',
+    russian: 'надеть, включить (свет, телевизор)',
     english_primary: 'put on',
     english_alternatives: [],
     example_en: "Put on your coat — it's cold outside.",
@@ -548,7 +548,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 44,
     level: 'A2',
-    russian: 'посмотреть, оценить; выписаться из отеля',
+    russian: 'посмотреть, оценить, выписаться из отеля',
     english_primary: 'check out',
     english_alternatives: [],
     example_en: 'Check out this new café — the coffee is great.',
@@ -622,7 +622,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 50,
     level: 'A2',
-    russian: 'иметь дело с; справляться с',
+    russian: 'иметь дело с, справляться с',
     english_primary: 'deal with',
     english_alternatives: [],
     example_en: "I don't know how to deal with noisy neighbours.",
@@ -671,7 +671,7 @@ export const SEED_WORDS: SeedWord[] = [
   {
     id: 54,
     level: 'A2',
-    russian: 'отклонить; убавить (громкость)',
+    russian: 'отклонить, убавить (громкость)',
     english_primary: 'turn down',
     english_alternatives: [],
     example_en: 'They turned down our offer.',
