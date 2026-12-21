@@ -9,7 +9,7 @@ import {
 } from 'ts-fsrs';
 import { db } from '@/db/database';
 import { getDueWords, getProgress, updateProgress } from '@/db/persistence';
-import type { Progress, Word } from '@/types';
+import type { Progress, Word, WordLevel } from '@/types';
 
 /**
  * Ядро интервального повторения (Шаг 3): чистая логика без привязки к UI.
@@ -146,6 +146,8 @@ export interface NextWordsOptions {
   now?: number;
   /** Подставной генератор случайных чисел — для детерминированных тестов */
   random?: () => number;
+  /** Фильтр по уровню слов (A1/A2) — уровень выбирается на титульной */
+  level?: WordLevel;
 }
 
 /** Разбивает due-слова по статусам: изучаемые (Learning/Relearning) ↔ на повторении (Review) */
@@ -173,14 +175,15 @@ export async function getNextDueWords(
 ): Promise<Word[]> {
   const now = options.now ?? Date.now();
   const random = options.random ?? Math.random;
+  const byLevel = (w: Word) => !options.level || w.level === options.level;
 
-  const dueWords = await getDueWords(now);
+  const dueWords = (await getDueWords(now)).filter(byLevel);
   const { learning, review } = await splitDueByStatus(dueWords);
 
   if (dueWords.length >= limit) {
     return interleave([shuffle(learning, random), shuffle(review, random)]).slice(0, limit);
   }
 
-  const fresh = (await getFreshWords()).slice(0, limit - dueWords.length);
+  const fresh = (await getFreshWords()).filter(byLevel).slice(0, limit - dueWords.length);
   return interleave([shuffle(learning, random), shuffle(review, random), fresh]);
 }

@@ -90,6 +90,22 @@ describe('getNextDueWords — интерливинг и добор новых', 
     expect(words.every((w) => w.level === 'A1')).toBe(true);
   });
 
+  it('фильтр level: A2-сессия возвращает только слова уровня A2', async () => {
+    const words = await getNextDueWords(10, { now: NOW, random: stableRandom, level: 'A2' });
+
+    expect(words).toHaveLength(10);
+    expect(words.every((w) => w.level === 'A2')).toBe(true);
+  });
+
+  it('фильтр level: due-слова другого уровня в сессию не попадают', async () => {
+    // due — слово A1 (id 1), в сессии A2 его быть не должно
+    await updateProgress(1, { due_at: NOW - 1000, state: State.Review });
+    const words = await getNextDueWords(5, { now: NOW, random: stableRandom, level: 'A2' });
+
+    expect(words.every((w) => w.level === 'A2')).toBe(true);
+    expect(words.some((w) => w.id === 1)).toBe(false);
+  });
+
   it('due < limit → берёт все due и добирает новые до limit', async () => {
     await updateProgress(1, { due_at: NOW - 1000, state: State.Review });
     await updateProgress(2, { due_at: NOW - 500, state: State.Learning });

@@ -64,4 +64,6 @@ export interface UserSettings {
   desiredRetention: number;
   sessionSize: number;
   defaultMode: ExerciseMode;
+  /** Выбранный на титульной странице уровень слов для сессии */
+  level: WordLevel;
 }

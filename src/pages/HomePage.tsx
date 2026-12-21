@@ -6,11 +6,17 @@ import { Button } from '@/components/ui/button';
 import { seedWordsIfEmpty } from '@/db/database';
 import { getDashboardCounts, getSettings, updateSettings } from '@/db/persistence';
 import type { ExerciseMode } from '@/components/ExerciseFlow';
+import type { WordLevel } from '@/types';
 
 const MODES: { id: ExerciseMode; label: string }[] = [
   { id: 'ru-en', label: 'RU → EN' },
   { id: 'en-ru', label: 'EN → RU' },
   { id: 'mix', label: 'Микс' },
+];
+
+const LEVELS: { id: WordLevel; label: string }[] = [
+  { id: 'A1', label: 'A1 · начальный' },
+  { id: 'A2', label: 'A2 · базовый' },
 ];
 
 const PRINCIPLES = [
@@ -29,30 +35,37 @@ const PRINCIPLES = [
 ];
 
 /**
- * Титульная страница (главный экран): hero с динамическими частицами,
- * дашборд «к повторению сегодня», выбор режима и запуск сессии.
- * Стиль — по образцу dig-web (slate, белые карточки), акцент — зелёный stepik.
+ * Титульная страница: hero с динамическими частицами, выбор уровня
+ * (A1/A2) и режима, дашборд «к повторению сегодня» и запуск сессии.
+ * Стиль — по образцу dig-web, акцент — зелёный stepik, шрифт Montserrat.
  */
 export default function HomePage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<ExerciseMode>('ru-en');
+  // Выбор пользователя восстанавливается из localStorage при первом рендере
+  const [mode, setMode] = useState<ExerciseMode>(() => getSettings().defaultMode);
+  const [level, setLevel] = useState<WordLevel>(() => getSettings().level);
   const [counts, setCounts] = useState<{ due: number; fresh: number } | null>(null);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (selected: WordLevel) => {
     await seedWordsIfEmpty(); // первый визит: словарь должен залиться до подсчёта
-    setMode(getSettings().defaultMode);
-    setCounts(await getDashboardCounts(Date.now()));
+    setCounts(await getDashboardCounts(Date.now(), selected));
   }, []);
 
   useEffect(() => {
     void (async () => {
-      await reload();
+      await reload(getSettings().level);
     })();
   }, [reload]);
 
   const selectMode = (next: ExerciseMode) => {
     setMode(next);
     updateSettings({ defaultMode: next });
+  };
+
+  const selectLevel = (next: WordLevel) => {
+    setLevel(next);
+    updateSettings({ level: next });
+    void reload(next);
   };
 
   const nothingDue = counts !== null && counts.due === 0 && counts.fresh === 0;
@@ -65,9 +78,9 @@ export default function HomePage() {
       <section className="relative overflow-hidden">
         <ParticlesBackground />
         <div className="relative mx-auto max-w-3xl px-4 py-16 text-center sm:py-24">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-1.5 text-xs font-semibold tracking-wide text-slate-600 shadow-xs backdrop-blur-sm">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-1.5 text-xs font-semibold tracking-wide text-slate-500 shadow-xs backdrop-blur-sm">
             <span className="size-1.5 rounded-full bg-primary" />
-            60 СЛОВ · A1 · A2 · АЛГОРИТМ FSRS
+            180 СЛОВ · A1 · A2 · АЛГОРИТМ FSRS
           </p>
 
           <h1 className="mb-5 text-balance text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-6xl">
@@ -82,8 +95,37 @@ export default function HomePage() {
           </p>
 
           {/* Дашборд */}
-          <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white/90 p-5 text-left shadow-lg shadow-slate-200/60 backdrop-blur-sm">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white/90 p-5 text-left shadow-lg shadow-slate-200/50 backdrop-blur-sm">
+            {/* Выбор уровня — вначале */}
+            <div className="mb-4">
+              <p className="mb-1.5 text-xs font-semibold tracking-wide text-slate-400 uppercase">
+                Уровень слов
+              </p>
+              <div
+                className="inline-flex w-full rounded-lg border border-slate-200 bg-slate-100 p-1 sm:w-auto"
+                role="radiogroup"
+                aria-label="Уровень слов"
+              >
+                {LEVELS.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={level === l.id}
+                    className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-200 ease-out sm:flex-none ${
+                      level === l.id
+                        ? 'bg-white text-primary shadow-xs'
+                        : 'text-slate-500 hover:text-slate-700'
+                    }`}
+                    onClick={() => selectLevel(l.id)}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
               {nothingDue ? (
                 <div>
                   <p className="text-base font-bold text-slate-900">
@@ -95,7 +137,9 @@ export default function HomePage() {
                 </div>
               ) : (
                 <div>
-                  <p className="text-sm font-medium text-slate-500">К повторению сегодня</p>
+                  <p className="text-sm font-medium text-slate-500">
+                    К повторению сегодня · {level}
+                  </p>
                   <p className="text-3xl font-extrabold text-slate-900">
                     {counts === null ? '…' : counts.due}
                     <span className="ml-2 text-sm font-medium text-slate-400">слов по плану</span>
@@ -119,9 +163,9 @@ export default function HomePage() {
                   type="button"
                   role="radio"
                   aria-checked={mode === m.id}
-                  className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-all sm:flex-none ${
+                  className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-200 ease-out sm:flex-none ${
                     mode === m.id
-                      ? 'bg-white text-primary shadow-sm'
+                      ? 'bg-white text-primary shadow-xs'
                       : 'text-slate-500 hover:text-slate-700'
                   }`}
                   onClick={() => selectMode(m.id)}
@@ -144,7 +188,7 @@ export default function HomePage() {
           {PRINCIPLES.map((card) => (
             <div
               key={card.title}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
             >
               <div className="mb-3 size-8 rounded-lg bg-primary/10" />
               <h2 className="mb-1 text-sm font-bold text-slate-900">{card.title}</h2>

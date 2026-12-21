@@ -40,14 +40,40 @@ function promptOf(word: Word, direction: WordDirection): string {
   return direction === 'ru-en' ? word.russian : word.english_primary;
 }
 
-/** Строка 1 карточки раскрытия — формат из ТЗ, адаптированный под направление */
-function revealLine1(word: Word, direction: WordDirection): string {
-  if (direction === 'ru-en') {
-    const alts =
-      word.english_alternatives.length > 0 ? ` / ${word.english_alternatives.join(' / ')}` : '';
-    return `1. ${word.russian} — ${word.english_primary}${alts}`;
-  }
-  return `1. ${word.english_primary} — ${word.russian}`;
+/**
+ * Строка 1 карточки раскрытия — формат из ТЗ, адаптированный под
+ * направление; ключевые слова (пара переводов) выделены жирным.
+ */
+function revealLine1(word: Word, direction: WordDirection) {
+  const [first, second] =
+    direction === 'ru-en'
+      ? [word.russian, word.english_primary]
+      : [word.english_primary, word.russian];
+  const alts =
+    direction === 'ru-en' && word.english_alternatives.length > 0
+      ? word.english_alternatives.join(' / ')
+      : null;
+  return (
+    <>
+      <span className="font-bold text-slate-900">{first}</span>
+      <span className="text-slate-400"> — </span>
+      <span className="font-bold text-slate-900">{second}</span>
+      {alts && <span className="text-slate-500"> / {alts}</span>}
+    </>
+  );
+}
+
+/** Голова ассоциации («term — перевод:») — выделяем жирным ключевое слово */
+function associationHead(association: string) {
+  const sep = association.indexOf(' — ');
+  const cut = sep !== -1 ? sep : association.indexOf(':');
+  if (cut === -1) return <span className="font-bold text-slate-900">{association}</span>;
+  return (
+    <>
+      <span className="font-bold text-slate-900">{association.slice(0, cut)}</span>
+      {association.slice(cut)}
+    </>
+  );
 }
 
 function correctValueOf(word: Word, direction: WordDirection): string {
@@ -77,7 +103,7 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
     await seedWordsIfEmpty();
     const settings = getSettings();
     const [words, allWords] = await Promise.all([
-      getNextDueWords(settings.sessionSize),
+      getNextDueWords(settings.sessionSize, { level: settings.level }),
       getAllWords(),
     ]);
     setSession(
@@ -232,7 +258,7 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
         </div>
         <div className="mb-8 h-2 w-full overflow-hidden rounded-full bg-secondary">
           <div
-            className="h-full rounded-full bg-primary transition-all"
+            className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -252,16 +278,16 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
             const isCorrectValue = variant === correctValue;
             const showAsCorrect = showCard && isCorrectValue;
 
+            // Спокойные состояния: только мягкая смена цветов, без сдвигов и теней
             let classes =
-              'w-full break-words rounded-xl border border-slate-200 bg-white px-4 py-4 text-left text-lg font-medium shadow-sm transition-all';
+              'w-full break-words rounded-xl border border-slate-200 bg-white px-4 py-4 text-left text-lg font-medium shadow-sm transition-colors duration-200 ease-out';
             if (isWrong) {
               classes +=
-                ' border-destructive/70 bg-red-50/60 text-destructive line-through opacity-70';
+                ' border-destructive/40 bg-red-50/60 text-destructive/80 line-through opacity-70';
             } else if (showAsCorrect) {
-              classes += ' border-primary bg-primary/10 text-slate-900 shadow-md';
+              classes += ' border-primary/60 bg-accent text-slate-900';
             } else if (status === 'answering') {
-              classes +=
-                ' hover:-translate-y-0.5 hover:border-primary/60 hover:bg-primary/5 hover:shadow-md';
+              classes += ' hover:border-slate-300 hover:bg-slate-50';
             } else {
               classes += ' opacity-60';
             }
@@ -282,7 +308,7 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
 
         {/* Карточка ответа: пример и ассоциация — всегда, и при верном ответе, и после 3 ошибок */}
         {showCard && (
-          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-md">
+          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <p
               className={
                 status === 'correct'
@@ -292,12 +318,23 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
             >
               {status === 'correct' ? 'Верно! ✓' : 'Правильный ответ:'}
             </p>
-            <ol className="space-y-2 text-sm">
-              <li>{revealLine1(current, direction)}</li>
+            {/* Ключевые слова выделены жирным, подписи приглушены */}
+            <ol className="space-y-2.5 text-sm leading-relaxed text-slate-600">
               <li>
-                2. {current.example_en} — {current.example_ru}
+                <span className="mr-1.5 font-semibold text-slate-400">1.</span>
+                {revealLine1(current, direction)}
               </li>
-              <li>3. Ассоциация: {current.association}</li>
+              <li>
+                <span className="mr-1.5 font-semibold text-slate-400">2.</span>
+                <span className="font-bold text-slate-900">{current.example_en}</span>
+                <span className="text-slate-400"> — </span>
+                {current.example_ru}
+              </li>
+              <li>
+                <span className="mr-1.5 font-semibold text-slate-400">3.</span>
+                <span className="font-semibold text-slate-900">Ассоциация:</span>{' '}
+                {associationHead(current.association)}
+              </li>
             </ol>
             <Button className="mt-4 w-full" onClick={resetForNextWord}>
               Дальше

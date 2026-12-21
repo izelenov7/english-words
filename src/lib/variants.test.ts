@@ -50,10 +50,10 @@ describe('buildEnglishVariants — варианты ответа RU→EN (Шаг
   it('для пар-сёстров дистрактором может стать партнёр (lend для borrow)', () => {
     const word = byPrimary('borrow');
     const seen = new Set<string>();
-    for (let i = 0; i < 30; i++) {
-      buildEnglishVariants(word, pool, () => (i + 1) / 31).forEach((v) => seen.add(v));
+    for (let i = 0; i < 300; i++) {
+      buildEnglishVariants(word, pool, () => (i + 1) / 301).forEach((v) => seen.add(v));
     }
-    expect(seen.has('lend')).toBe(true); // за 30 прогонов партнёр встречается
+    expect(seen.has('lend')).toBe(true); // за 300 прогонов партнёр гарантированно встречается
   });
 });
 

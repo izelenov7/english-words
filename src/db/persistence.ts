@@ -1,5 +1,5 @@
 import { db } from './database';
-import type { Progress, UserSettings, Word } from '@/types';
+import type { Progress, UserSettings, Word, WordLevel } from '@/types';
 
 /**
  * Слой хранения (Шаг 2): доступ к словам и прогрессу в IndexedDB (Dexie)
@@ -73,15 +73,21 @@ export async function getDueWords(now: number): Promise<Word[]> {
 /**
  * Счётчики для дашборда главной страницы: сколько слов к повторению
  * сегодня (due) и сколько свежих (без записи прогресса — их доберёт
- * сессия, если due не хватит).
+ * сессия, если due не хватит). Считается по выбранному уровню (A1/A2),
+ * если он задан.
  */
-export async function getDashboardCounts(now: number): Promise<{ due: number; fresh: number }> {
-  const [dueWords, total, withRecord] = await Promise.all([
+export async function getDashboardCounts(
+  now: number,
+  level?: WordLevel,
+): Promise<{ due: number; fresh: number }> {
+  const [dueWords, levelWords] = await Promise.all([
     getDueWords(now),
-    db.words.count(),
-    db.progress.count(),
+    level ? db.words.where('level').equals(level).toArray() : db.words.toArray(),
   ]);
-  return { due: dueWords.length, fresh: Math.max(0, total - withRecord) };
+  const ids = levelWords.map((w) => w.id);
+  const withRecord = ids.length > 0 ? await db.progress.where('word_id').anyOf(ids).count() : 0;
+  const due = level ? dueWords.filter((w) => w.level === level).length : dueWords.length;
+  return { due, fresh: Math.max(0, ids.length - withRecord) };
 }
 
 // ─────────────────────────────── Настройки ───────────────────────────────
@@ -92,6 +98,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   desiredRetention: 0.9,
   sessionSize: 10,
   defaultMode: 'ru-en',
+  level: 'A1',
 };
 
 /** Запасное хранилище, когда localStorage недоступен (приватный режим, тесты) */
