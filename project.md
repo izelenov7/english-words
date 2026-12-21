@@ -2,7 +2,7 @@
 
 > Живой документ. Обновляется при каждом существенном изменении. Ведётся по правилам из раздела «Правила работы».
 
-**Статус:** 🟡 Шаг 1 выполнен (схема данных Dexie + сид 30 A1 + 30 A2 + `/#/debug/words`) — ждём «ок» пользователя (далее → Шаг 2: слой хранения прогресса и настроек).
+**Статус:** 🟡 Шаг 2 выполнен (слой хранения IndexedDB/localStorage: getAllWords, getWordById, getProgress, updateProgress, getDueWords, getSettings, updateSettings + 15 unit-тестов Vitest + `/#/debug/progress`) — ждём «ок» пользователя (далее → Шаг 3: ядро интервального повторения FSRS).
 
 **URL опубликованного приложения:** https://izelenov7.github.io/english-words/
 
