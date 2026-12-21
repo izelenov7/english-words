@@ -188,7 +188,7 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
             ].map((cell) => (
               <div
                 key={cell.label}
-                className="rounded-lg border border-border bg-card p-3 text-center"
+                className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm"
               >
                 <p className={`text-2xl font-bold ${cell.accent ?? ''}`}>{cell.value}</p>
                 <p className="text-muted-foreground mt-0.5 text-xs">{cell.label}</p>
@@ -241,7 +241,7 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
         <p className="mb-2 text-center text-sm text-muted-foreground">
           {direction === 'ru-en' ? 'Как по-английски?' : 'Как по-русски?'}
         </p>
-        <h1 className="mb-8 text-balance break-words px-1 text-center text-4xl font-bold tracking-tight sm:text-5xl">
+        <h1 className="mb-8 text-balance break-words px-1 text-center text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
           {promptOf(current, direction)}
         </h1>
 
@@ -253,13 +253,15 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
             const showAsCorrect = showCard && isCorrectValue;
 
             let classes =
-              'w-full break-words rounded-lg border border-input bg-background px-4 py-4 text-left text-lg font-medium transition-colors';
+              'w-full break-words rounded-xl border border-slate-200 bg-white px-4 py-4 text-left text-lg font-medium shadow-sm transition-all';
             if (isWrong) {
-              classes += ' border-destructive text-destructive line-through opacity-60';
+              classes +=
+                ' border-destructive/70 bg-red-50/60 text-destructive line-through opacity-70';
             } else if (showAsCorrect) {
-              classes += ' border-primary bg-accent text-foreground';
+              classes += ' border-primary bg-primary/10 text-slate-900 shadow-md';
             } else if (status === 'answering') {
-              classes += ' hover:bg-accent';
+              classes +=
+                ' hover:-translate-y-0.5 hover:border-primary/60 hover:bg-primary/5 hover:shadow-md';
             } else {
               classes += ' opacity-60';
             }
@@ -280,12 +282,12 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
 
         {/* Карточка ответа: пример и ассоциация — всегда, и при верном ответе, и после 3 ошибок */}
         {showCard && (
-          <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-xs">
+          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-md">
             <p
               className={
                 status === 'correct'
-                  ? 'mb-3 font-bold text-primary'
-                  : 'mb-3 font-bold text-destructive'
+                  ? 'mb-3 text-[15px] font-bold text-primary'
+                  : 'mb-3 text-[15px] font-bold text-destructive'
               }
             >
               {status === 'correct' ? 'Верно! ✓' : 'Правильный ответ:'}

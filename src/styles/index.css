@@ -3,57 +3,32 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Дизайн-токены в стиле cloud.ru (референс пользователя):
- * белый фон, крупный тёмный текст, зелёный акцент, чёрные/зелёные кнопки,
- * светлая лавандово-серая hero-полоса, карточки с тонкими границами.
+ * Дизайн-токены: образец — izelenov7.github.io/dig-web (slate-градиент,
+ * белые карточки rounded-xl с тонкой границей, чёткие кнопки с ring),
+ * акцент — зелёный кнопок stepik.org, шрифт — Montserrat.
  */
 :root {
   --radius: 0.5rem;
-  --background: #ffffff;
-  --foreground: #111827;
+  --background: #f8fafc; /* slate-50 */
+  --foreground: #0f172a; /* slate-900 */
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #21c45e;
+  --popover-foreground: #0f172a;
+  --primary: #5fb834; /* зелёный кнопок stepik */
   --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #111827;
-  --muted: #f5f6f8;
-  --muted-foreground: #6b7280;
-  --accent: #f0fdf4;
-  --accent-foreground: #111827;
+  --primary-strong: #4ea02c; /* hover */
+  --secondary: #f1f5f9; /* slate-100 */
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b; /* slate-500 */
+  --accent: #f0f9ea; /* бледно-зелёный hover */
+  --accent-foreground: #0f172a;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #21c45e;
-  --brand-black: #111111;
-  --hero-band: #eef1f8;
-}
-
-.dark {
-  --background: #0f1115;
-  --foreground: #f9fafb;
-  --card: #171a21;
-  --card-foreground: #f9fafb;
-  --popover: #171a21;
-  --popover-foreground: #f9fafb;
-  --primary: #21c45e;
-  --primary-foreground: #ffffff;
-  --secondary: #1f2430;
-  --secondary-foreground: #f9fafb;
-  --muted: #1f2430;
-  --muted-foreground: #9ca3af;
-  --accent: #12271b;
-  --accent-foreground: #f9fafb;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #2a2f3a;
-  --input: #2a2f3a;
-  --ring: #21c45e;
-  --brand-black: #f9fafb;
-  --hero-band: #171a21;
+  --border: #e2e8f0; /* slate-200 */
+  --input: #cbd5e1; /* slate-300 */
+  --ring: #5fb834;
 }
 
 @theme inline {
@@ -64,6 +39,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -76,8 +52,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-brand-black: var(--brand-black);
-  --color-hero-band: var(--hero-band);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -91,8 +65,12 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    /* Как в dig-web: мягкий диагональный slate-градиент */
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%);
+    background-attachment: fixed;
+    @apply text-foreground antialiased;
     font-family:
+      'Montserrat',
       ui-sans-serif,
       system-ui,
       -apple-system,

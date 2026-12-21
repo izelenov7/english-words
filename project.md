@@ -4,7 +4,7 @@
 
 **Статус:** ✅ **Проект принят пользователем (финальное «ок» по Шагу 7 получено).** Шаги 0–7 выполнены и подтверждены: каркас и деплой, 60 слов, IndexedDB, FSRS, RU→EN, EN→RU, сессии/дашборд/микс, полировка и документация. Итоги — раздел 11, сценарии приёмки — в `README.md`.
 
-**Дизайн-референс:** https://cloud.ru/ — белый фон, крупный тёмный текст, зелёный акцент `#21c45e`, чёрная/зелёные pill-кнопки, светлая лавандово-серая hero-полоса `#eef1f8`, карточки с тонкими границами, мини-логотип «● english-words». Токены — в `src/styles/index.css`.
+**Дизайн-референс (после правки визуала):** https://izelenov7.github.io/dig-web/ — slate-диагональный градиент фона, белые карточки `rounded-xl` с тонкой границей и `shadow-sm`, кнопки `rounded-lg` с ring-фокусом, максимумы `max-w-3xl`. Акцент — зелёный кнопок https://stepik.org/ `#5fb834` (hover `#4ea02c`). Шрифт — **Montserrat** (self-hosted через `@fontsource/montserrat`). Титульная страница — hero с динамическими частицами (`src/components/ParticlesBackground.tsx`, canvas). Токены — в `src/styles/index.css`.
 
 **URL опубликованного приложения:** https://izelenov7.github.io/english-words/
 

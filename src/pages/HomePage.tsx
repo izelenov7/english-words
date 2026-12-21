@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppHeader from '@/components/AppHeader';
+import ParticlesBackground from '@/components/ParticlesBackground';
 import { Button } from '@/components/ui/button';
 import { seedWordsIfEmpty } from '@/db/database';
 import { getDashboardCounts, getSettings, updateSettings } from '@/db/persistence';
@@ -12,9 +13,25 @@ const MODES: { id: ExerciseMode; label: string }[] = [
   { id: 'mix', label: 'Микс' },
 ];
 
+const PRINCIPLES = [
+  {
+    title: '3 попытки',
+    text: 'Угадали с первого раза — слово уходит надолго. Ошиблись — получили подсказку.',
+  },
+  {
+    title: 'Пример и ассоциация',
+    text: 'Каждое слово — живое предложение и связь, которая помогает запомнить.',
+  },
+  {
+    title: 'Прогресс в браузере',
+    text: 'Даты повторений рассчитывает FSRS и хранит локально, без аккаунтов.',
+  },
+];
+
 /**
- * Главный экран (Шаг 6): сколько слов к повторению сегодня,
- * выбор режима (сохраняется в настройках), кнопка «Начать тренировку».
+ * Титульная страница (главный экран): hero с динамическими частицами,
+ * дашборд «к повторению сегодня», выбор режима и запуск сессии.
+ * Стиль — по образцу dig-web (slate, белые карточки), акцент — зелёный stepik.
  */
 export default function HomePage() {
   const navigate = useNavigate();
@@ -38,52 +55,61 @@ export default function HomePage() {
     updateSettings({ defaultMode: next });
   };
 
+  const nothingDue = counts !== null && counts.due === 0 && counts.fresh === 0;
+
   return (
     <div className="min-h-svh">
       <AppHeader />
 
-      {/* Hero-полоса в стиле cloud.ru */}
-      <section className="bg-hero-band">
-        <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
-          <h1 className="mb-4 text-balance text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-            Изучайте английские слова
-            <br />
-            <span className="text-primary">по методу интервального повторения</span>
-          </h1>
-          <p className="mb-8 max-w-xl text-base text-muted-foreground sm:text-lg">
-            Короткие тренировки с тремя попытками на ответ и алгоритмом FSRS: слова возвращаются
-            ровно тогда, когда вы готовы их забыть.
+      {/* Hero с динамическими частицами */}
+      <section className="relative overflow-hidden">
+        <ParticlesBackground />
+        <div className="relative mx-auto max-w-3xl px-4 py-16 text-center sm:py-24">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-1.5 text-xs font-semibold tracking-wide text-slate-600 shadow-xs backdrop-blur-sm">
+            <span className="size-1.5 rounded-full bg-primary" />
+            60 СЛОВ · A1 · A2 · АЛГОРИТМ FSRS
           </p>
 
-          {/* Дашборд: к повторению сегодня + выбор режима + старт */}
-          <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              {counts !== null && counts.due === 0 && counts.fresh === 0 ? (
+          <h1 className="mb-5 text-balance text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-6xl">
+            Изучайте английские слова
+            <br />
+            <span className="text-primary">по интервальному повторению</span>
+          </h1>
+
+          <p className="mx-auto mb-10 max-w-xl text-base text-slate-500 sm:text-lg">
+            Короткие тренировки с тремя попытками на ответ: слова возвращаются ровно тогда, когда вы
+            готовы их забыть.
+          </p>
+
+          {/* Дашборд */}
+          <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white/90 p-5 text-left shadow-lg shadow-slate-200/60 backdrop-blur-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              {nothingDue ? (
                 <div>
-                  <p className="text-xl font-bold">На сегодня всё, возвращайтесь позже</p>
-                  <p className="text-muted-foreground mt-0.5 text-sm">
+                  <p className="text-base font-bold text-slate-900">
+                    На сегодня всё, возвращайтесь позже
+                  </p>
+                  <p className="mt-0.5 text-sm text-slate-500">
                     Все запланированные повторения выполнены — прогресс сохранён.
                   </p>
                 </div>
               ) : (
                 <div>
-                  <p className="text-muted-foreground text-sm">К повторению сегодня</p>
-                  <p className="text-3xl font-bold">
+                  <p className="text-sm font-medium text-slate-500">К повторению сегодня</p>
+                  <p className="text-3xl font-extrabold text-slate-900">
                     {counts === null ? '…' : counts.due}
-                    <span className="text-muted-foreground ml-2 text-sm font-normal">
-                      слов по плану
-                    </span>
+                    <span className="ml-2 text-sm font-medium text-slate-400">слов по плану</span>
                   </p>
                 </div>
               )}
-              <p className="text-muted-foreground max-w-52 text-xs sm:text-right">
+              <p className="max-w-52 text-xs leading-relaxed text-slate-400 sm:text-right">
                 Если слов по плану меньше размера сессии — доберём новые автоматически.
               </p>
             </div>
 
             {/* Переключатель режима */}
             <div
-              className="mb-4 inline-flex w-full rounded-lg border border-border bg-background p-1 sm:w-auto"
+              className="mb-4 inline-flex w-full rounded-lg border border-slate-200 bg-slate-100 p-1 sm:w-auto"
               role="radiogroup"
               aria-label="Режим тренировки"
             >
@@ -93,10 +119,10 @@ export default function HomePage() {
                   type="button"
                   role="radio"
                   aria-checked={mode === m.id}
-                  className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors sm:flex-none ${
+                  className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-all sm:flex-none ${
                     mode === m.id
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-accent'
+                      ? 'bg-white text-primary shadow-sm'
+                      : 'text-slate-500 hover:text-slate-700'
                   }`}
                   onClick={() => selectMode(m.id)}
                 >
@@ -105,11 +131,7 @@ export default function HomePage() {
               ))}
             </div>
 
-            <Button
-              size="lg"
-              className="w-full sm:w-auto"
-              onClick={() => navigate(`/train?mode=${mode}`)}
-            >
+            <Button size="lg" className="w-full" onClick={() => navigate(`/train?mode=${mode}`)}>
               Начать тренировку
             </Button>
           </div>
@@ -117,25 +139,16 @@ export default function HomePage() {
       </section>
 
       {/* Карточки-принципы */}
-      <section className="mx-auto max-w-3xl px-4 py-10">
+      <section className="mx-auto max-w-3xl px-4 pb-16">
         <div className="grid gap-4 sm:grid-cols-3">
-          {[
-            {
-              title: '3 попытки',
-              text: 'Угадали с первого раза — слово уходит надолго. Ошиблись — получили подсказку.',
-            },
-            {
-              title: 'Пример и ассоциация',
-              text: 'Каждое слово — живое предложение и связь, которая помогает запомнить.',
-            },
-            {
-              title: 'Прогресс в браузере',
-              text: 'Даты повторений рассчитывает FSRS и хранит локально, без аккаунтов.',
-            },
-          ].map((card) => (
-            <div key={card.title} className="rounded-lg border border-border bg-card p-4">
-              <h2 className="mb-1 text-sm font-bold">{card.title}</h2>
-              <p className="text-sm text-muted-foreground">{card.text}</p>
+          {PRINCIPLES.map((card) => (
+            <div
+              key={card.title}
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+            >
+              <div className="mb-3 size-8 rounded-lg bg-primary/10" />
+              <h2 className="mb-1 text-sm font-bold text-slate-900">{card.title}</h2>
+              <p className="text-sm leading-relaxed text-slate-500">{card.text}</p>
             </div>
           ))}
         </div>
