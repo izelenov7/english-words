@@ -41,30 +41,17 @@ function promptOf(word: Word, direction: WordDirection): string {
 }
 
 /**
- * Строка 1 карточки раскрытия — формат из ТЗ, адаптированный под
- * направление. Жирным выделяется только английское слово (изучаемый
- * термин), русский перевод — обычным шрифтом.
+ * Строка 1 карточки раскрытия — всегда в одном порядке независимо
+ * от направления тренировки: английское слово (жирным, изучаемый
+ * термин), альтернативы приглушённо, затем русский перевод.
  */
-function revealLine1(word: Word, direction: WordDirection) {
-  const english = <span className="font-bold text-slate-900">{word.english_primary}</span>;
-  const alts =
-    word.english_alternatives.length > 0 ? (
-      <span className="text-slate-500"> / {word.english_alternatives.join(' / ')}</span>
-    ) : null;
-
-  if (direction === 'ru-en') {
-    return (
-      <>
-        <span className="text-slate-700">{word.russian}</span>
-        <span className="text-slate-400"> — </span>
-        {english}
-        {alts}
-      </>
-    );
-  }
+function revealLine1(word: Word) {
   return (
     <>
-      {english}
+      <span className="font-bold text-slate-900">{word.english_primary}</span>
+      {word.english_alternatives.length > 0 && (
+        <span className="text-slate-500"> / {word.english_alternatives.join(' / ')}</span>
+      )}
       <span className="text-slate-400"> — </span>
       <span className="text-slate-700">{word.russian}</span>
     </>
@@ -330,7 +317,7 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
             <ol className="space-y-2.5 text-sm leading-relaxed text-slate-600">
               <li>
                 <span className="mr-1.5 font-semibold text-slate-400">1.</span>
-                {revealLine1(current, direction)}
+                {revealLine1(current)}
               </li>
               <li>
                 <span className="mr-1.5 font-semibold text-slate-400">2.</span>
