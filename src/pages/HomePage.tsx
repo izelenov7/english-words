@@ -1,18 +1,48 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import AppHeader from '@/components/AppHeader';
 import { Button } from '@/components/ui/button';
+import { getDueWords, getSettings, updateSettings } from '@/db/persistence';
+import type { ExerciseMode } from '@/components/ExerciseFlow';
+
+const MODES: { id: ExerciseMode; label: string }[] = [
+  { id: 'ru-en', label: 'RU → EN' },
+  { id: 'en-ru', label: 'EN → RU' },
+  { id: 'mix', label: 'Микс' },
+];
 
 /**
- * Стартовая страница (Шаг 0, дизайн по референсу cloud.ru).
- * Кнопка «Начать» нерабочая — рабочий сценарий появится в Шаге 6.
+ * Главный экран (Шаг 6): сколько слов к повторению сегодня,
+ * выбор режима (сохраняется в настройках), кнопка «Начать тренировку».
  */
 export default function HomePage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<ExerciseMode>('ru-en');
+  const [dueCount, setDueCount] = useState<number | null>(null);
+
+  const reload = useCallback(async () => {
+    setMode(getSettings().defaultMode);
+    setDueCount((await getDueWords(Date.now())).length);
+  }, []);
+
+  useEffect(() => {
+    void (async () => {
+      await reload();
+    })();
+  }, [reload]);
+
+  const selectMode = (next: ExerciseMode) => {
+    setMode(next);
+    updateSettings({ defaultMode: next });
+  };
+
   return (
     <div className="min-h-svh">
       <AppHeader />
 
-      {/* Hero-полоса в стиле cloud.ru: светлый лавандово-серый фон, крупный заголовок */}
+      {/* Hero-полоса в стиле cloud.ru */}
       <section className="bg-hero-band">
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
           <h1 className="mb-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             Изучайте английские слова
             <br />
@@ -22,18 +52,60 @@ export default function HomePage() {
             Короткие тренировки с тремя попытками на ответ и алгоритмом FSRS: слова возвращаются
             ровно тогда, когда вы готовы их забыть.
           </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button size="lg" disabled>
-              Начать
+
+          {/* Дашборд: к повторению сегодня + выбор режима + старт */}
+          <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-muted-foreground text-sm">К повторению сегодня</p>
+                <p className="text-3xl font-bold">
+                  {dueCount === null ? '…' : dueCount}
+                  <span className="text-muted-foreground ml-2 text-sm font-normal">
+                    слов по плану
+                  </span>
+                </p>
+              </div>
+              <p className="text-muted-foreground max-w-52 text-right text-xs">
+                Если слов по плану меньше размера сессии — доберём новые автоматически.
+              </p>
+            </div>
+
+            {/* Переключатель режима */}
+            <div
+              className="mb-4 inline-flex w-full rounded-lg border border-border bg-background p-1 sm:w-auto"
+              role="radiogroup"
+              aria-label="Режим тренировки"
+            >
+              {MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === m.id}
+                  className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors sm:flex-none ${
+                    mode === m.id
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-accent'
+                  }`}
+                  onClick={() => selectMode(m.id)}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            <Button
+              size="lg"
+              className="w-full sm:w-auto"
+              onClick={() => navigate(`/train?mode=${mode}`)}
+            >
+              Начать тренировку
             </Button>
-            <span className="text-sm text-muted-foreground">
-              Кнопка заработает в Шаге 6 — сессия тренировки.
-            </span>
           </div>
         </div>
       </section>
 
-      {/* Карточки-принципы в стиле карточек cloud.ru */}
+      {/* Карточки-принципы */}
       <section className="mx-auto max-w-3xl px-4 py-10">
         <div className="grid gap-4 sm:grid-cols-3">
           {[

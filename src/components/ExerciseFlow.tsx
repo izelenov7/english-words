@@ -8,7 +8,10 @@ import { getNextDueWords, gradeFromAttempts, reviewWord } from '@/lib/srs';
 import { buildEnglishVariants, buildRussianVariants } from '@/lib/variants';
 import type { Word } from '@/types';
 
-export type ExerciseDirection = 'ru-en' | 'en-ru';
+/** Режим тренировки: два направления или микс (авто-чередование направлений) */
+export type ExerciseMode = 'ru-en' | 'en-ru' | 'mix';
+/** Направление конкретного слова */
+export type WordDirection = 'ru-en' | 'en-ru';
 
 type Status = 'answering' | 'correct' | 'revealed';
 const MAX_ATTEMPTS = 3;
@@ -16,19 +19,29 @@ const MAX_ATTEMPTS = 3;
 interface SessionItem {
   word: Word;
   variants: string[];
+  direction: WordDirection;
 }
+
+/** Краткая статистика сессии (ТЗ Шаг 6) */
+interface SessionStats {
+  first: number;
+  second: number;
+  third: number;
+  failed: number;
+}
+
+const EMPTY_STATS: SessionStats = { first: 0, second: 0, third: 0, failed: 0 };
 
 interface ExerciseFlowProps {
-  direction: ExerciseDirection;
+  mode: ExerciseMode;
 }
 
-/** Текст-стимул для направления */
-function promptOf(word: Word, direction: ExerciseDirection): string {
+function promptOf(word: Word, direction: WordDirection): string {
   return direction === 'ru-en' ? word.russian : word.english_primary;
 }
 
-/** Строка 1 карточки раскрытия — формат из ТЗ (адаптированный под направление) */
-function revealLine1(word: Word, direction: ExerciseDirection): string {
+/** Строка 1 карточки раскрытия — формат из ТЗ, адаптированный под направление */
+function revealLine1(word: Word, direction: WordDirection): string {
   if (direction === 'ru-en') {
     const alts =
       word.english_alternatives.length > 0 ? ` / ${word.english_alternatives.join(' / ')}` : '';
@@ -37,21 +50,26 @@ function revealLine1(word: Word, direction: ExerciseDirection): string {
   return `1. ${word.english_primary} — ${word.russian}`;
 }
 
+function correctValueOf(word: Word, direction: WordDirection): string {
+  return direction === 'ru-en' ? word.english_primary : word.russian;
+}
+
 /**
- * Тренировочный поток (Шаги 4–5): 3 попытки, после ЛЮБОГО исхода —
- * карточка с примером и ассоциацией, результат уходит в планировщик FSRS.
- * Направление: 'ru-en' — русское слово → английский (Шаг 4),
- * 'en-ru' — английское слово → русский (Шаг 5).
+ * Тренировочный поток (Шаги 4–6): сессия из N слов, 3 попытки,
+ * после ЛЮБОГО исхода — карточка с примером и ассоциацией, результат
+ * уходит в планировщик FSRS. Режим 'mix' чередует направления по словам.
  */
-export default function ExerciseFlow({ direction }: ExerciseFlowProps) {
+export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
   const [session, setSession] = useState<SessionItem[] | null>(null);
   const [index, setIndex] = useState(0);
   const [attempts, setAttempts] = useState(0);
   const [wrongPicks, setWrongPicks] = useState<string[]>([]);
   const [status, setStatus] = useState<Status>('answering');
+  const [stats, setStats] = useState<SessionStats>(EMPTY_STATS);
 
   const item = session && index < session.length ? session[index] : null;
   const current = item?.word ?? null;
+  const direction = item?.direction ?? 'ru-en';
   const variants = item?.variants ?? [];
   const finished = session !== null && index >= session.length;
 
@@ -62,11 +80,17 @@ export default function ExerciseFlow({ direction }: ExerciseFlowProps) {
       getNextDueWords(settings.sessionSize),
       getAllWords(),
     ]);
-    const build = direction === 'ru-en' ? buildEnglishVariants : buildRussianVariants;
-    setSession(words.map((word) => ({ word, variants: build(word, allWords) })));
+    setSession(
+      words.map((word, i) => {
+        const dir: WordDirection = mode === 'mix' ? (i % 2 === 0 ? 'ru-en' : 'en-ru') : mode;
+        const build = dir === 'ru-en' ? buildEnglishVariants : buildRussianVariants;
+        return { word, variants: build(word, allWords), direction: dir };
+      }),
+    );
     setIndex(0);
+    setStats(EMPTY_STATS);
     setStatus('answering');
-  }, [direction]);
+  }, [mode]);
 
   useEffect(() => {
     void (async () => {
@@ -84,10 +108,16 @@ export default function ExerciseFlow({ direction }: ExerciseFlowProps) {
   const handlePick = (variant: string) => {
     if (!current || status !== 'answering') return;
 
-    const correctValue = direction === 'ru-en' ? current.english_primary : current.russian;
-    if (variant === correctValue) {
-      // угадал с attempts+1-й попытки
-      void reviewWord(current.id, gradeFromAttempts(attempts + 1)).then(() => {
+    if (variant === correctValueOf(current, direction)) {
+      // угадал с attempts+1-й попытки → статистика сессии
+      const attempt = attempts + 1;
+      setStats((s) => ({
+        ...s,
+        first: s.first + (attempt === 1 ? 1 : 0),
+        second: s.second + (attempt === 2 ? 1 : 0),
+        third: s.third + (attempt === 3 ? 1 : 0),
+      }));
+      void reviewWord(current.id, gradeFromAttempts(attempt)).then(() => {
         setStatus('correct');
       });
       return;
@@ -99,6 +129,7 @@ export default function ExerciseFlow({ direction }: ExerciseFlowProps) {
     setAttempts(attempts + 1);
 
     if (wrong.length >= MAX_ATTEMPTS) {
+      setStats((s) => ({ ...s, failed: s.failed + 1 }));
       void reviewWord(current.id, gradeFromAttempts(0)).then(() => {
         setStatus('revealed');
       });
@@ -117,29 +148,54 @@ export default function ExerciseFlow({ direction }: ExerciseFlowProps) {
   }
 
   if (finished) {
+    const total = stats.first + stats.second + stats.third + stats.failed;
     return (
       <div className="min-h-svh">
         <AppHeader />
-        <main className="mx-auto flex max-w-2xl flex-col items-center justify-center gap-4 px-4 py-20 text-center">
-          <p className="text-4xl">✅</p>
-          <h1 className="text-2xl font-bold">Тренировка завершена</h1>
-          <p className="text-muted-foreground">
-            Все слова отработаны, результаты сохранены в браузере.
+        <main className="mx-auto max-w-2xl px-4 py-14">
+          <div className="mb-6 text-center">
+            <p className="mb-2 text-4xl">✅</p>
+            <h1 className="text-2xl font-bold">Тренировка завершена</h1>
+            <p className="text-muted-foreground mt-1">Обработано слов: {total}</p>
+          </div>
+
+          {/* Краткая статистика сессии (ТЗ Шаг 6) */}
+          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: 'С первой попытки', value: stats.first, accent: 'text-primary' },
+              { label: 'Со второй', value: stats.second },
+              { label: 'С третьей', value: stats.third },
+              { label: 'Не угадал', value: stats.failed, accent: 'text-destructive' },
+            ].map((cell) => (
+              <div
+                key={cell.label}
+                className="rounded-lg border border-border bg-card p-3 text-center"
+              >
+                <p className={`text-2xl font-bold ${cell.accent ?? ''}`}>{cell.value}</p>
+                <p className="text-muted-foreground mt-0.5 text-xs">{cell.label}</p>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-muted-foreground mb-6 text-center text-sm">
+            Даты следующих повторений рассчитаны и сохранены в браузере.
           </p>
-          <Button asChild>
-            <Link to="/">На главную</Link>
-          </Button>
+          <div className="flex justify-center">
+            <Button asChild size="lg">
+              <Link to="/">На главную</Link>
+            </Button>
+          </div>
         </main>
       </div>
     );
   }
 
-  if (!current) return null;
+  if (!item || !current) return null;
 
-  const correctValue = direction === 'ru-en' ? current.english_primary : current.russian;
   const completed = index + (status !== 'answering' ? 1 : 0);
   const progressPercent = Math.round((completed / session.length) * 100);
   const showCard = status === 'correct' || status === 'revealed';
+  const correctValue = correctValueOf(current, direction);
 
   return (
     <div className="min-h-svh">
@@ -151,7 +207,8 @@ export default function ExerciseFlow({ direction }: ExerciseFlowProps) {
             Слово {index + 1} из {session.length}
           </span>
           <span>
-            Попытки: {MAX_ATTEMPTS - attempts}/{MAX_ATTEMPTS}
+            {direction === 'ru-en' ? 'RU → EN' : 'EN → RU'} · Попытки: {MAX_ATTEMPTS - attempts}/
+            {MAX_ATTEMPTS}
           </span>
         </div>
         <div className="mb-8 h-2 w-full overflow-hidden rounded-full bg-secondary">
@@ -203,7 +260,7 @@ export default function ExerciseFlow({ direction }: ExerciseFlowProps) {
         </div>
 
         {/* Карточка ответа: пример и ассоциация — всегда, и при верном ответе, и после 3 ошибок */}
-        {showCard && current && (
+        {showCard && (
           <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-xs">
             <p
               className={
