@@ -26,7 +26,7 @@
 ```bash
 npm ci
 npm run dev     # http://localhost:5173/english-words/
-npm test        # 36 тестов: persistence (15), srs (13), variants (8)
+npm test        # 38 тестов: persistence (17), srs (13), variants (8)
 npm run build   # production-сборка в dist/
 npm run lint
 ```

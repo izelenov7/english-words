@@ -5,6 +5,7 @@ import {
   DEFAULT_SETTINGS,
   SETTINGS_KEY,
   getAllWords,
+  getDashboardCounts,
   getDueWords,
   getProgress,
   getSettings,
@@ -140,5 +141,25 @@ describe('настройки (localStorage)', () => {
     delete (globalThis as { localStorage?: Storage }).localStorage;
     updateSettings({ sessionSize: 5 });
     expect(getSettings().sessionSize).toBe(5);
+  });
+});
+
+describe('getDashboardCounts — счётчики дашборда', () => {
+  it('на пустой базе: due=0, fresh=60 (слова залиты, записей прогресса нет)', async () => {
+    await seedWordsIfEmpty();
+    const counts = await getDashboardCounts(Date.now());
+    expect(counts.due).toBe(0);
+    expect(counts.fresh).toBe(60);
+  });
+
+  it('после ответа со словом: fresh уменьшается, due зависит от даты', async () => {
+    await seedWordsIfEmpty();
+    await updateProgress(1, { due_at: Date.now() + 60_000 });
+    const counts = await getDashboardCounts(Date.now());
+    expect(counts.due).toBe(0);
+    expect(counts.fresh).toBe(59);
+    const counts2 = await getDashboardCounts(Date.now() + 120_000);
+    expect(counts2.due).toBe(1);
+    expect(counts2.fresh).toBe(59);
   });
 });

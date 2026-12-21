@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppHeader from '@/components/AppHeader';
 import { Button } from '@/components/ui/button';
+import { seedWordsIfEmpty } from '@/db/database';
 import { getDashboardCounts, getSettings, updateSettings } from '@/db/persistence';
 import type { ExerciseMode } from '@/components/ExerciseFlow';
 
@@ -21,6 +22,7 @@ export default function HomePage() {
   const [counts, setCounts] = useState<{ due: number; fresh: number } | null>(null);
 
   const reload = useCallback(async () => {
+    await seedWordsIfEmpty(); // первый визит: словарь должен залиться до подсчёта
     setMode(getSettings().defaultMode);
     setCounts(await getDashboardCounts(Date.now()));
   }, []);
