@@ -1,12 +1,14 @@
 import { Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import DebugWordsPage from './pages/DebugWordsPage';
+import DebugProgressPage from './pages/DebugProgressPage';
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/debug/words" element={<DebugWordsPage />} />
+      <Route path="/debug/progress" element={<DebugProgressPage />} />
     </Routes>
   );
 }

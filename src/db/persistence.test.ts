@@ -1,0 +1,144 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { db, seedWordsIfEmpty } from './database';
+import {
+  DEFAULT_SETTINGS,
+  SETTINGS_KEY,
+  getAllWords,
+  getDueWords,
+  getProgress,
+  getSettings,
+  getWordById,
+  updateProgress,
+  updateSettings,
+} from './persistence';
+
+/** Простая замена localStorage для тестов в Node */
+function createMemoryStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() {
+      return map.size;
+    },
+    clear: () => map.clear(),
+    getItem: (key: string) => map.get(key) ?? null,
+    key: (index: number) => [...map.keys()][index] ?? null,
+    removeItem: (key: string) => void map.delete(key),
+    setItem: (key: string, value: string) => void map.set(key, value),
+  } as Storage;
+}
+
+beforeEach(async () => {
+  await db.words.clear();
+  await db.progress.clear();
+  globalThis.localStorage = createMemoryStorage();
+});
+
+describe('seed', () => {
+  it('заливает 60 слов при пустой таблице', async () => {
+    await seedWordsIfEmpty();
+    expect(await db.words.count()).toBe(60);
+  });
+
+  it('идемпотентен: повторный вызов не дублирует слова', async () => {
+    await seedWordsIfEmpty();
+    await seedWordsIfEmpty();
+    expect(await db.words.count()).toBe(60);
+  });
+
+  it('параллельные вызовы не приводят к гонке и дублям', async () => {
+    await Promise.all([seedWordsIfEmpty(), seedWordsIfEmpty()]);
+    expect(await db.words.count()).toBe(60);
+  });
+});
+
+describe('слова', () => {
+  beforeEach(() => seedWordsIfEmpty());
+
+  it('getAllWords возвращает все 60 слов', async () => {
+    expect(await getAllWords()).toHaveLength(60);
+  });
+
+  it('getWordById находит слово и отдаёт undefined для несуществующего', async () => {
+    const word = await getWordById(1);
+    expect(word?.english_primary).toBe('delay');
+    expect(await getWordById(999)).toBeUndefined();
+  });
+});
+
+describe('прогресс', () => {
+  beforeEach(() => seedWordsIfEmpty());
+
+  it('getProgress: записи нет до первого отзыва', async () => {
+    expect(await getProgress(1)).toBeUndefined();
+  });
+
+  it('updateProgress создаёт запись с дефолтами и patch', async () => {
+    const saved = await updateProgress(1, { due_at: 1000 });
+    expect(saved.word_id).toBe(1);
+    expect(saved.due_at).toBe(1000);
+    expect(saved.repetitions).toBe(0);
+    expect(saved.stability).toBe(0);
+
+    const loaded = await getProgress(1);
+    expect(loaded?.due_at).toBe(1000);
+  });
+
+  it('updateProgress сливает patch с текущим состоянием (upsert)', async () => {
+    await updateProgress(1, { due_at: 1000, repetitions: 2 });
+    const updated = await updateProgress(1, { repetitions: 3 });
+
+    expect(updated.due_at).toBe(1000);
+    expect(updated.repetitions).toBe(3);
+    expect(updated.word_id).toBe(1);
+    expect(await db.progress.count()).toBe(1);
+  });
+
+  it('getDueWords возвращает слова с due_at <= now, без новых, по порядку', async () => {
+    await updateProgress(1, { due_at: 1000 });
+    await updateProgress(2, { due_at: 500 });
+    await updateProgress(3, { due_at: 9999 });
+    await updateProgress(4, { due_at: null }); // новое слово
+
+    const due = await getDueWords(2000);
+    expect(due.map((w) => w.id)).toEqual([2, 1]);
+    expect(due.every((w) => w.id !== 3 && w.id !== 4)).toBe(true);
+  });
+
+  it('getDueWords: если due-слов нет — пустой массив', async () => {
+    await updateProgress(1, { due_at: 9999 });
+    expect(await getDueWords(2000)).toEqual([]);
+  });
+});
+
+describe('настройки (localStorage)', () => {
+  it('getSettings возвращает настройки по умолчанию', () => {
+    expect(getSettings()).toEqual(DEFAULT_SETTINGS);
+    expect(getSettings().sessionSize).toBe(10);
+    expect(getSettings().desiredRetention).toBe(0.9);
+  });
+
+  it('updateSettings сохраняет и читает изменения', () => {
+    updateSettings({ sessionSize: 20 });
+    expect(getSettings().sessionSize).toBe(20);
+    expect(getSettings().defaultMode).toBe('ru-en');
+    expect(getSettings().desiredRetention).toBe(0.9);
+  });
+
+  it('повторные обновления накапливаются', () => {
+    updateSettings({ sessionSize: 15 });
+    updateSettings({ defaultMode: 'mix' });
+    expect(getSettings()).toEqual({ ...DEFAULT_SETTINGS, sessionSize: 15, defaultMode: 'mix' });
+  });
+
+  it('повреждённый JSON не роняет приложение — откат к дефолтам', () => {
+    globalThis.localStorage.setItem(SETTINGS_KEY, '{oops');
+    expect(getSettings()).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('без localStorage настройки живут в запасном хранилище', () => {
+    delete (globalThis as { localStorage?: Storage }).localStorage;
+    updateSettings({ sessionSize: 5 });
+    expect(getSettings().sessionSize).toBe(5);
+  });
+});
