@@ -2,7 +2,9 @@ import type { Word } from '@/types';
 
 /** Уровни-кандидаты для дистракторов: того же или более низкого уровня */
 function allowedLevels(level: Word['level']): string[] {
-  return level === 'A1' ? ['A1'] : ['A1', 'A2'];
+  if (level === 'A1') return ['A1'];
+  if (level === 'A2') return ['A1', 'A2'];
+  return ['A1', 'A2', 'B1'];
 }
 
 function shuffle<T>(items: T[], random: () => number): T[] {

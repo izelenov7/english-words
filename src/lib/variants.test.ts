@@ -47,6 +47,17 @@ describe('buildEnglishVariants — варианты ответа RU→EN (Шаг
     expect(new Set(variants).size).toBe(4);
   });
 
+  it('для B1-слова дистракторы — из A1/A2/B1 (не выше B1)', () => {
+    const word = byPrimary('salary'); // B1
+    const variants = buildEnglishVariants(word, pool, stableRandom);
+
+    expect(variants).toHaveLength(4);
+    expect(variants).toContain('salary');
+    const levels = new Set(variants.filter((v) => v !== 'salary').map((v) => byPrimary(v).level));
+    expect(levels.size).toBeGreaterThan(0);
+    for (const level of levels) expect(['A1', 'A2', 'B1']).toContain(level);
+  });
+
   it('для пар-сёстров дистрактором может стать партнёр (lend для borrow)', () => {
     const word = byPrimary('borrow');
     const seen = new Set<string>();

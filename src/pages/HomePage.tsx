@@ -17,6 +17,7 @@ const MODES: { id: ExerciseMode; label: string }[] = [
 const LEVELS: { id: WordLevel; label: string }[] = [
   { id: 'A1', label: 'A1 · начальный' },
   { id: 'A2', label: 'A2 · базовый' },
+  { id: 'B1', label: 'B1 · средний' },
 ];
 
 /**
@@ -65,7 +66,7 @@ export default function HomePage() {
         <div className="relative mx-auto max-w-3xl px-4 py-16 text-center sm:py-24">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-1.5 text-xs font-semibold tracking-wide text-slate-500 shadow-xs backdrop-blur-sm">
             <span className="size-1.5 rounded-full bg-primary" />
-            180 СЛОВ · A1 · A2 · АЛГОРИТМ FSRS
+            270 СЛОВ · A1 · A2 · B1 · АЛГОРИТМ FSRS
           </p>
 
           <h1 className="mb-5 text-balance text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-6xl">

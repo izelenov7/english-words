@@ -6,7 +6,7 @@
  * - UserSettings → настройки пользователя в localStorage (Шаг 2)
  */
 
-export type WordLevel = 'A1' | 'A2';
+export type WordLevel = 'A1' | 'A2' | 'B1';
 
 export interface Word {
   /** id — первичный ключ */

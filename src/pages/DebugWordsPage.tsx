@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { db, seedWordsIfEmpty } from '@/db/database';
-import type { Word } from '@/types';
+import type { Word, WordLevel } from '@/types';
 
 /**
  * ВРЕМЕННАЯ страница отладки (Шаг 1): показывает словарь из IndexedDB.
- * Проверяем: 60 слов (30 A1 + 30 A2), у каждого — пример, перевод и ассоциация.
+ * Проверяем: 270 слов (90 A1 + 90 A2 + 90 B1), у каждого — пример,
+ * перевод и ассоциация.
  */
 export default function DebugWordsPage() {
   const [words, setWords] = useState<Word[] | null>(null);
@@ -31,8 +32,8 @@ export default function DebugWordsPage() {
     );
   }
 
-  const a1 = words.filter((w) => w.level === 'A1');
-  const a2 = words.filter((w) => w.level === 'A2');
+  const LEVEL_ORDER: WordLevel[] = ['A1', 'A2', 'B1'];
+  const byLevel = LEVEL_ORDER.map((lvl) => [lvl, words.filter((w) => w.level === lvl)] as const);
   const withExample = words.filter((w) => w.example_en.trim() && w.example_ru.trim()).length;
   const withRussian = words.filter((w) => w.russian.trim()).length;
   const withAssociation = words.filter((w) => w.association.trim()).length;
@@ -42,17 +43,18 @@ export default function DebugWordsPage() {
     <main className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="mb-2 text-2xl font-bold">Отладка: словарь (временная страница)</h1>
       <p className="text-muted-foreground mb-4">
-        Всего слов: <b>{words.length}</b> — A1: <b>{a1.length}</b>, A2: <b>{a2.length}</b> | Пример:{' '}
-        {ok(withExample)} {withExample}/{words.length} | Перевод: {ok(withRussian)} {withRussian}/
-        {words.length} | Ассоциация: {ok(withAssociation)} {withAssociation}/{words.length}
+        Всего слов: <b>{words.length}</b> —{' '}
+        {byLevel.map(([lvl, list]) => (
+          <span key={lvl}>
+            {lvl}: <b>{list.length}</b>{' '}
+          </span>
+        ))}
+        | Пример: {ok(withExample)} {withExample}/{words.length} | Перевод: {ok(withRussian)}{' '}
+        {withRussian}/{words.length} | Ассоциация: {ok(withAssociation)} {withAssociation}/
+        {words.length}
       </p>
 
-      {(
-        [
-          ['A1', a1],
-          ['A2', a2],
-        ] as const
-      ).map(([level, list]) => (
+      {byLevel.map(([level, list]) => (
         <section key={level} className="mb-8">
           <h2 className="mb-3 text-xl font-semibold">
             {level} ({list.length})

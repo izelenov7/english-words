@@ -97,6 +97,14 @@ describe('getNextDueWords — интерливинг и добор новых', 
     expect(words.every((w) => w.level === 'A2')).toBe(true);
   });
 
+  it('фильтр level: B1-сессия возвращает только слова уровня B1 (с id 181+)', async () => {
+    const words = await getNextDueWords(10, { now: NOW, random: stableRandom, level: 'B1' });
+
+    expect(words).toHaveLength(10);
+    expect(words.every((w) => w.level === 'B1')).toBe(true);
+    expect(words.every((w) => w.id >= 181)).toBe(true);
+  });
+
   it('фильтр level: due-слова другого уровня в сессию не попадают', async () => {
     // due — слово A1 (id 1), в сессии A2 его быть не должно
     await updateProgress(1, { due_at: NOW - 1000, state: State.Review });

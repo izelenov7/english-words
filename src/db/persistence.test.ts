@@ -36,22 +36,23 @@ beforeEach(async () => {
 });
 
 describe('seed', () => {
-  it('заливает 180 слов при пустой таблице (90 A1 + 90 A2)', async () => {
+  it('заливает 270 слов при пустой таблице (90 A1 + 90 A2 + 90 B1)', async () => {
     await seedWordsIfEmpty();
-    expect(await db.words.count()).toBe(180);
+    expect(await db.words.count()).toBe(270);
     expect(await db.words.where('level').equals('A1').count()).toBe(90);
     expect(await db.words.where('level').equals('A2').count()).toBe(90);
+    expect(await db.words.where('level').equals('B1').count()).toBe(90);
   });
 
   it('идемпотентен: повторный вызов не дублирует слова', async () => {
     await seedWordsIfEmpty();
     await seedWordsIfEmpty();
-    expect(await db.words.count()).toBe(180);
+    expect(await db.words.count()).toBe(270);
   });
 
   it('параллельные вызовы не приводят к гонке и дублям', async () => {
     await Promise.all([seedWordsIfEmpty(), seedWordsIfEmpty()]);
-    expect(await db.words.count()).toBe(180);
+    expect(await db.words.count()).toBe(270);
   });
 
   it('миграция: доливает недостающие id, существующий прогресс не трогает', async () => {
@@ -62,7 +63,7 @@ describe('seed', () => {
     expect(await db.words.count()).toBe(60);
 
     await seedWordsIfEmpty();
-    expect(await db.words.count()).toBe(180);
+    expect(await db.words.count()).toBe(270);
     expect((await getProgress(1))?.due_at).toBe(12345); // прогресс сохранён
   });
 
@@ -80,8 +81,8 @@ describe('seed', () => {
 describe('слова', () => {
   beforeEach(() => seedWordsIfEmpty());
 
-  it('getAllWords возвращает все 180 слов', async () => {
-    expect(await getAllWords()).toHaveLength(180);
+  it('getAllWords возвращает все 270 слов', async () => {
+    expect(await getAllWords()).toHaveLength(270);
   });
 
   it('getWordById находит слово и отдаёт undefined для несуществующего', async () => {
@@ -169,20 +170,20 @@ describe('настройки (localStorage)', () => {
 });
 
 describe('getDashboardCounts — счётчики дашборда', () => {
-  it('на пустой базе: due=0, fresh=180 (слова залиты, записей прогресса нет)', async () => {
+  it('на пустой базе: due=0, fresh=270 (слова залиты, записей прогресса нет)', async () => {
     await seedWordsIfEmpty();
     const counts = await getDashboardCounts(Date.now());
     expect(counts.due).toBe(0);
-    expect(counts.fresh).toBe(180);
+    expect(counts.fresh).toBe(270);
   });
 
-  it('учитывает уровень: fresh по A1 = 90 на пустой базе', async () => {
+  it('учитывает уровень: fresh по A1/A2/B1 = 90 на пустой базе', async () => {
     await seedWordsIfEmpty();
-    const counts = await getDashboardCounts(Date.now(), 'A1');
-    expect(counts.due).toBe(0);
-    expect(counts.fresh).toBe(90);
-    const countsA2 = await getDashboardCounts(Date.now(), 'A2');
-    expect(countsA2.fresh).toBe(90);
+    for (const lvl of ['A1', 'A2', 'B1'] as const) {
+      const counts = await getDashboardCounts(Date.now(), lvl);
+      expect(counts.due).toBe(0);
+      expect(counts.fresh).toBe(90);
+    }
   });
 
   it('после ответа со словом: fresh уменьшается, due зависит от даты', async () => {
@@ -190,9 +191,9 @@ describe('getDashboardCounts — счётчики дашборда', () => {
     await updateProgress(1, { due_at: Date.now() + 60_000 });
     const counts = await getDashboardCounts(Date.now());
     expect(counts.due).toBe(0);
-    expect(counts.fresh).toBe(179);
+    expect(counts.fresh).toBe(269);
     const counts2 = await getDashboardCounts(Date.now() + 120_000);
     expect(counts2.due).toBe(1);
-    expect(counts2.fresh).toBe(179);
+    expect(counts2.fresh).toBe(269);
   });
 });
