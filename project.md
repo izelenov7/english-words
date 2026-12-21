@@ -2,9 +2,9 @@
 
 > Живой документ. Обновляется при каждом существенном изменении. Ведётся по правилам из раздела «Правила работы».
 
-**Статус:** 🟡 Предстартовый этап — заданы вопросы пользователю, предложен список слов A1/A2 на подтверждение. Код не пишется до получения ответов.
+**Статус:** 🟢 Шаг 0 — инициализация проекта, `project.md`, деплой на GitHub Pages.
 
-**URL опубликованного приложения:** _будет добавлен после настройки деплоя (Шаг 0)._
+**URL опубликованного приложения:** https://izelenov7.github.io/english-words/
 
 ---
 
@@ -14,15 +14,15 @@
 
 ## 2. Стек и обоснование
 
-| Слой | Технология | Обоснование |
-|---|---|---|
-| Сборка + SPA | **Vite + React + TypeScript** | Быстрый статический бандл, идеально подходит для GitHub Pages |
-| Стили | **Tailwind CSS + shadcn/ui** | Минимализм, доступность, быстрая вёрстка |
-| Интервальное повторение | **`ts-fsrs`** (FSRS-7) | Современнее SM-2: отслеживает Difficulty / Stability / Retrievability, настраиваемый `desiredRetention` |
-| Хранение прогресса | **Dexie.js (IndexedDB)** | Надёжнее и вместительнее `localStorage`; `localStorage` — только для мелких настроек |
-| Роутинг | **Hash-роутинг** (`/#/learn`, `/#/review`) | Прямые ссылки работают на GitHub Pages без 404 |
-| Деплой | **GitHub Actions → GitHub Pages** | Пуш запускает сборку и публикацию |
-| Локальный запуск | `npm run dev` / `npm run build` / `npm run preview` | Стандарт Vite |
+| Слой                    | Технология                                          | Обоснование                                                                                             |
+| ----------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Сборка + SPA            | **Vite + React + TypeScript**                       | Быстрый статический бандл, идеально подходит для GitHub Pages                                           |
+| Стили                   | **Tailwind CSS + shadcn/ui**                        | Минимализм, доступность, быстрая вёрстка                                                                |
+| Интервальное повторение | **`ts-fsrs`** (FSRS-7)                              | Современнее SM-2: отслеживает Difficulty / Stability / Retrievability, настраиваемый `desiredRetention` |
+| Хранение прогресса      | **Dexie.js (IndexedDB)**                            | Надёжнее и вместительнее `localStorage`; `localStorage` — только для мелких настроек                    |
+| Роутинг                 | **Hash-роутинг** (`/#/learn`, `/#/review`)          | Прямые ссылки работают на GitHub Pages без 404                                                          |
+| Деплой                  | **GitHub Actions → GitHub Pages**                   | Пуш запускает сборку и публикацию                                                                       |
+| Локальный запуск        | `npm run dev` / `npm run build` / `npm run preview` | Стандарт Vite                                                                                           |
 
 **Отклонено:** Next.js static export — избыточно для статического SPA без SSR-выгоды; серверная часть, аутентификация, платежи и синхронизация не входят в MVP.
 
@@ -52,12 +52,12 @@
 
 ### 4.2 Маппинг результатов 3 попыток на шкалу FSRS (зафиксирован)
 
-| Результат | Оценка FSRS |
-|---|---|
-| Правильно с 1-й попытки | `Easy` |
-| Правильно со 2-й попытки | `Good` |
-| Правильно с 3-й попытки | `Hard` |
-| Неправильно после 3 попыток | `Again` |
+| Результат                   | Оценка FSRS |
+| --------------------------- | ----------- |
+| Правильно с 1-й попытки     | `Easy`      |
+| Правильно со 2-й попытки    | `Good`      |
+| Правильно с 3-й попытки     | `Hard`      |
+| Неправильно после 3 попыток | `Again`     |
 
 ### 4.3 Смешанное извлечение (mixed retrieval)
 
@@ -99,54 +99,54 @@
 
 **Таблица `words`** (сид захардкожен в `src/data/words.ts`, заливается при первом запуске):
 
-| Поле | Тип | Описание |
-|---|---|---|
-| `id` | number (PK) | id |
-| `level` | `'A1' \| 'A2'` | уровень CEFR |
-| `russian` | string | русский перевод (основной) |
-| `english_primary` | string | основной английский вариант |
-| `english_alternatives` | string[] | альтернативы / синонимы / часто путаемые слова (может быть пустым) |
-| `example_en` | string | пример предложения на английском |
-| `example_ru` | string | перевод примера |
-| `association` | string | ассоциация для запоминания |
-| `cloze_sentence` | string \| null | заготовка под cloze (MVP не используется) |
-| `audio_url` | string \| null | заготовка под аудио (MVP не используется) |
-| `created_at` | number | timestamp создания записи |
+| Поле                   | Тип            | Описание                                                           |
+| ---------------------- | -------------- | ------------------------------------------------------------------ |
+| `id`                   | number (PK)    | id                                                                 |
+| `level`                | `'A1' \| 'A2'` | уровень CEFR                                                       |
+| `russian`              | string         | русский перевод (основной)                                         |
+| `english_primary`      | string         | основной английский вариант                                        |
+| `english_alternatives` | string[]       | альтернативы / синонимы / часто путаемые слова (может быть пустым) |
+| `example_en`           | string         | пример предложения на английском                                   |
+| `example_ru`           | string         | перевод примера                                                    |
+| `association`          | string         | ассоциация для запоминания                                         |
+| `cloze_sentence`       | string \| null | заготовка под cloze (MVP не используется)                          |
+| `audio_url`            | string \| null | заготовка под аудио (MVP не используется)                          |
+| `created_at`           | number         | timestamp создания записи                                          |
 
 **Таблица `progress`** (FSRS-состояние слова):
 
-| Поле | Тип | Описание |
-|---|---|---|
-| `word_id` | number (PK/FK) | ссылка на слово |
-| `repetitions` | number | счётчик повторов |
-| `interval_days` | number | текущий интервал (дни) |
-| `ease_factor` | number | legacy-поле (совместимость) |
-| `due_at` | number \| null | когда слово снова к повторению (timestamp); `null` = новое |
-| `last_reviewed_at` | number \| null | последний отзыв |
-| `stability` | number | FSRS Stability (S) |
-| `difficulty` | number | FSRS Difficulty (D) |
-| `retrievability` | number | FSRS Retrievability (R) |
+| Поле               | Тип            | Описание                                                   |
+| ------------------ | -------------- | ---------------------------------------------------------- |
+| `word_id`          | number (PK/FK) | ссылка на слово                                            |
+| `repetitions`      | number         | счётчик повторов                                           |
+| `interval_days`    | number         | текущий интервал (дни)                                     |
+| `ease_factor`      | number         | legacy-поле (совместимость)                                |
+| `due_at`           | number \| null | когда слово снова к повторению (timestamp); `null` = новое |
+| `last_reviewed_at` | number \| null | последний отзыв                                            |
+| `stability`        | number         | FSRS Stability (S)                                         |
+| `difficulty`       | number         | FSRS Difficulty (D)                                        |
+| `retrievability`   | number         | FSRS Retrievability (R)                                    |
 
 ### 5.2 `localStorage` (настройки пользователя)
 
-| Ключ | Тип | По умолчанию |
-|---|---|---|
-| `desiredRetention` | number | `0.9` |
-| `sessionSize` | number | `10` |
-| `defaultMode` | `'ru-en' \| 'en-ru' \| 'mix'` | `'ru-en'` |
+| Ключ               | Тип                           | По умолчанию |
+| ------------------ | ----------------------------- | ------------ |
+| `desiredRetention` | number                        | `0.9`        |
+| `sessionSize`      | number                        | `10`         |
+| `defaultMode`      | `'ru-en' \| 'en-ru' \| 'mix'` | `'ru-en'`    |
 
 ## 6. План шагов
 
-| Шаг | Содержание | Коммит (планируемый) |
-|---|---|---|
+| Шаг   | Содержание                                                                                                                                                                | Коммит (планируемый)                                                 |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | **0** | Инициализация: каркас Vite + React + TS + Tailwind + shadcn/ui, ESLint/Prettier, `project.md`, GitHub Actions деплой, hash-роутинг, стартовая заглушка с кнопкой «Начать» | `chore: init vite react project, project.md and github pages deploy` |
-| **1** | Модель данных и словарь: схема Dexie, сид 30 A1 + 30 A2, страница `/#/debug/words` | `feat: add word schema and curated a1/a2 seed data` |
-| **2** | Хранение прогресса и настроек: функции доступа, seed-логика, unit-тесты (Vitest), страница `/#/debug/progress` | `feat: add indexeddb persistence layer with tests` |
-| **3** | Ядро FSRS: `getNextDueWords(limit)`, `reviewWord(wordId, grade)`, перемешивание статусов, добор новых слов, тесты, страница `/#/debug/review` | `feat: implement fsrs scheduler with tests` |
-| **4** | Режим RU→EN: 4 варианта, 3 попытки, строгий формат раскрытия ответа | `feat: add ru→en exercise mode with 3 attempts and answer reveal` |
-| **5** | Режим EN→RU: зеркальная логика, дистракторы — русские переводы | `feat: add en→ru exercise mode` |
-| **6** | Сессия, главный экран, интерливинг, статистика сессии | `feat: add learning session flow, dashboard and interleaving` |
-| **7** | Полировка: адаптивность, сообщения об ошибках, актуализация `project.md`, финальное «ок» | `chore: polish mvp and update project.md for handoff` |
+| **1** | Модель данных и словарь: схема Dexie, сид 30 A1 + 30 A2, страница `/#/debug/words`                                                                                        | `feat: add word schema and curated a1/a2 seed data`                  |
+| **2** | Хранение прогресса и настроек: функции доступа, seed-логика, unit-тесты (Vitest), страница `/#/debug/progress`                                                            | `feat: add indexeddb persistence layer with tests`                   |
+| **3** | Ядро FSRS: `getNextDueWords(limit)`, `reviewWord(wordId, grade)`, перемешивание статусов, добор новых слов, тесты, страница `/#/debug/review`                             | `feat: implement fsrs scheduler with tests`                          |
+| **4** | Режим RU→EN: 4 варианта, 3 попытки, строгий формат раскрытия ответа                                                                                                       | `feat: add ru→en exercise mode with 3 attempts and answer reveal`    |
+| **5** | Режим EN→RU: зеркальная логика, дистракторы — русские переводы                                                                                                            | `feat: add en→ru exercise mode`                                      |
+| **6** | Сессия, главный экран, интерливинг, статистика сессии                                                                                                                     | `feat: add learning session flow, dashboard and interleaving`        |
+| **7** | Полировка: адаптивность, сообщения об ошибках, актуализация `project.md`, финальное «ок»                                                                                  | `chore: polish mvp and update project.md for handoff`                |
 
 После каждого шага: коммит → пуш → ожидание GitHub Actions → URL + чек-лист → **ждать «ок»**.
 
@@ -182,14 +182,18 @@ npm run preview  # предпросмотр собранного бандла
 npm test         # unit-тесты (Vitest)
 ```
 
-## 9. Открытые вопросы (ждут ответа пользователя)
+## 9. Решения пользователя (подтверждены на старте)
 
-1. Подтверждение стека (Vite + React + TS + Tailwind + shadcn/ui + ts-fsrs + Dexie + hash-роутинг + GH Actions) или Next.js static export.
-2. Имя репозитория для `base` в `vite.config.ts` (предположительно `/english-words/` из remote `izelenov7/english-words`).
-3. Подтверждение списка слов A1 (30) + A2 (30) — список предложен в чате.
-4. Размер сессии по умолчанию (по умолчанию 10).
-5. Аудио-произношение (Web Speech API) в MVP или в «Будущее».
-6. **Деплой-триггер:** по ТЗ пуш в `main`; рабочая ветка сессии — `arena/8f367700-english-words` (пушить в `main` напрямую агент не может). Варианты: триггер на обе ветки / только `main` (деплой тогда после мержа) / только рабочая ветка.
+| Вопрос                        | Решение                                                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Стек                          | ✅ Рекомендованный: Vite + React + TS + Tailwind + shadcn/ui + ts-fsrs + Dexie + hash-роутинг + GH Actions |
+| Репозиторий / `base`          | ✅ `izelenov7/english-words` → `base: '/english-words/'`                                                   |
+| Размер сессии по умолчанию    | ✅ 10 слов                                                                                                 |
+| Аудио (Web Speech API)        | ❌ Не в MVP → в раздел «Будущее»                                                                           |
+| Деплой-триггер                | ✅ Обе ветки: `main` и `arena/8f367700-english-words` (после мержа останется триггер на `main`)            |
+| Список слов A1 (30) + A2 (30) | ✅ Подтверждён без изменений (см. переписку); заливка — на Шаге 1                                          |
+
+**Примечание по shadcn/ui:** в песочнице доступен только npm registry и GitHub — реестр `ui.shadcn.com` недоступен, поэтому UI-компоненты в стиле shadcn (button, card и др.) подключаются вручную из исходников проекта shadcn-ui/ui (github.com) с зависимостями `clsx`, `tailwind-merge`, `class-variance-authority`, `@radix-ui/*` из npm. Структура и API не отличаются от обычного shadcn/ui.
 
 ## 10. Будущее (не в MVP)
 
