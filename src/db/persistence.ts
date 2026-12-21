@@ -31,6 +31,9 @@ export function defaultProgress(wordId: number): Progress {
     stability: 0,
     difficulty: 0,
     retrievability: 0,
+    state: 0,
+    learning_steps: 0,
+    lapses: 0,
   };
 }
 
@@ -44,7 +47,8 @@ export async function getProgress(wordId: number): Promise<Progress | undefined>
  */
 export async function updateProgress(wordId: number, patch: Partial<Progress>): Promise<Progress> {
   const existing = await db.progress.get(wordId);
-  const next: Progress = { ...(existing ?? defaultProgress(wordId)), ...patch, word_id: wordId };
+  // default → existing → patch: подстраховка против записей без новых полей
+  const next: Progress = { ...defaultProgress(wordId), ...existing, ...patch, word_id: wordId };
   await db.progress.put(next);
   return next;
 }

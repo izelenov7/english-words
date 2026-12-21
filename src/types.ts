@@ -34,7 +34,11 @@ export interface Word {
 /** Запись сида: без created_at — проставляется при загрузке в IndexedDB */
 export type SeedWord = Omit<Word, 'created_at'>;
 
-/** Первичный ключ — word_id */
+/**
+ * Первичный ключ — word_id.
+ * state — состояние карточки ts-fsrs: 0 New, 1 Learning, 2 Review, 3 Relearning.
+ * (Поле добавлено к схеме ТЗ: ts-fsrs требует его для расчёта расписания.)
+ */
 export interface Progress {
   word_id: number;
   repetitions: number;
@@ -46,6 +50,11 @@ export interface Progress {
   stability: number;
   difficulty: number;
   retrievability: number;
+  state: number;
+  /** Индекс текущего learning/relearning step карточки ts-fsrs */
+  learning_steps: number;
+  /** Сколько раз слово «упало» из Review (счётчик lapses ts-fsrs) */
+  lapses: number;
 }
 
 export type ExerciseMode = 'ru-en' | 'en-ru' | 'mix';

@@ -2,7 +2,7 @@
 
 > Живой документ. Обновляется при каждом существенном изменении. Ведётся по правилам из раздела «Правила работы».
 
-**Статус:** 🟡 Шаг 2 выполнен (слой хранения IndexedDB/localStorage: getAllWords, getWordById, getProgress, updateProgress, getDueWords, getSettings, updateSettings + 15 unit-тестов Vitest + `/#/debug/progress`) — ждём «ок» пользователя (далее → Шаг 3: ядро интервального повторения FSRS).
+**Статус:** 🟡 Шаг 3 выполнен (ядро FSRS: `getNextDueWords`, `reviewWord`, `gradeFromAttempts`, интерливинг + добор новых, 13 тестов, всего 28/28 + `/#/debug/review`) — ждём «ок» пользователя (далее → Шаг 4: режим RU→EN с 3 попытками).
 
 **URL опубликованного приложения:** https://izelenov7.github.io/english-words/
 
@@ -51,6 +51,8 @@
   - `learning_steps: ['1m', '10m']`;
   - `relearning_steps: ['10m']`.
 - Параметры не тюнятся вручную.
+- **Фактическая реализация (ts-fsrs v5.4.2, `src/lib/srs.ts`):** `DefaultScheduler()` → фабрика `fsrs()` (шедулер включён в пакет, отдельного экспорта `DefaultScheduler` в v5 нет); `desiredRetention` → `request_retention`; `enableShortTerm` → `enable_short_term`; шаги — те же строки `['1m','10m']` / `['10m']`. Ядро: `getNextDueWords(limit, {now, random})` (интерливинг статусов round-robin + добор новых при нехватке due) и `reviewWord(wordId, grade, now?)` (обновляет FSRS-поля через `scheduler.next`).
+- **Уточнения схемы `progress` к ТЗ** (требования ts-fsrs): добавлены `state` (0 New / 1 Learning / 2 Review / 3 Relearning), `learning_steps` (индекс текущего шага — без него карточка навсегда застревает в Learning) и `lapses` (счётчик «падений»). `retrievability` хранит предсказанную вспоминаемость к сроку следующего повторения.
 
 ### 4.2 Маппинг результатов 3 попыток на шкалу FSRS (зафиксирован)
 
