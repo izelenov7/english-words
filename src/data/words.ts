@@ -2677,7 +2677,7 @@ export const SEED_WORDS: SeedWord[] = [
     english_alternatives: [],
     example_en: 'We focus on quality, not quantity.',
     example_ru: 'Мы делаем ставку на качество, а не на количество.',
-    association: 'quality — качество: qual-ity — «каково-есть» — каково изделио.',
+    association: 'quality — качество: qual-ity — «каково-есть» — каково изделие.',
     cloze_sentence: null,
     audio_url: null,
   },
