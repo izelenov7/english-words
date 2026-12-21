@@ -147,6 +147,25 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
     );
   }
 
+  // Повторять сегодня нечего: все слова распределены по будущим датам
+  if (session.length === 0) {
+    return (
+      <div className="min-h-svh">
+        <AppHeader />
+        <main className="mx-auto flex max-w-2xl flex-col items-center justify-center gap-4 px-4 py-20 text-center">
+          <p className="text-4xl">☕</p>
+          <h1 className="text-2xl font-bold">На сегодня всё, возвращайтесь позже</h1>
+          <p className="text-muted-foreground max-w-sm">
+            Все запланированные повторения выполнены, даты следующих встреч рассчитаны.
+          </p>
+          <Button asChild>
+            <Link to="/">На главную</Link>
+          </Button>
+        </main>
+      </div>
+    );
+  }
+
   if (finished) {
     const total = stats.first + stats.second + stats.third + stats.failed;
     return (
@@ -202,7 +221,7 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
       <AppHeader />
       <main className="mx-auto max-w-2xl px-4 py-6">
         {/* Прогресс-бар сессии */}
-        <div className="mb-1 flex items-center justify-between text-sm text-muted-foreground">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted-foreground">
           <span>
             Слово {index + 1} из {session.length}
           </span>
@@ -222,7 +241,7 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
         <p className="mb-2 text-center text-sm text-muted-foreground">
           {direction === 'ru-en' ? 'Как по-английски?' : 'Как по-русски?'}
         </p>
-        <h1 className="mb-8 text-center text-4xl font-bold tracking-tight sm:text-5xl">
+        <h1 className="mb-8 text-balance break-words px-1 text-center text-4xl font-bold tracking-tight sm:text-5xl">
           {promptOf(current, direction)}
         </h1>
 
@@ -234,7 +253,7 @@ export default function ExerciseFlow({ mode }: ExerciseFlowProps) {
             const showAsCorrect = showCard && isCorrectValue;
 
             let classes =
-              'w-full rounded-lg border border-input bg-background px-4 py-4 text-left text-lg font-medium transition-colors';
+              'w-full break-words rounded-lg border border-input bg-background px-4 py-4 text-left text-lg font-medium transition-colors';
             if (isWrong) {
               classes += ' border-destructive text-destructive line-through opacity-60';
             } else if (showAsCorrect) {

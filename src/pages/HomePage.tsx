@@ -43,7 +43,7 @@ export default function HomePage() {
       {/* Hero-полоса в стиле cloud.ru */}
       <section className="bg-hero-band">
         <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
-          <h1 className="mb-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="mb-4 text-balance text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             Изучайте английские слова
             <br />
             <span className="text-primary">по методу интервального повторения</span>
@@ -56,16 +56,25 @@ export default function HomePage() {
           {/* Дашборд: к повторению сегодня + выбор режима + старт */}
           <div className="rounded-lg border border-border bg-card p-4 shadow-xs">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-muted-foreground text-sm">К повторению сегодня</p>
-                <p className="text-3xl font-bold">
-                  {dueCount === null ? '…' : dueCount}
-                  <span className="text-muted-foreground ml-2 text-sm font-normal">
-                    слов по плану
-                  </span>
-                </p>
-              </div>
-              <p className="text-muted-foreground max-w-52 text-right text-xs">
+              {dueCount === 0 ? (
+                <div>
+                  <p className="text-xl font-bold">На сегодня всё, возвращайтесь позже</p>
+                  <p className="text-muted-foreground mt-0.5 text-sm">
+                    Слов к повторению не осталось — прогресс сохранён.
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <p className="text-muted-foreground text-sm">К повторению сегодня</p>
+                  <p className="text-3xl font-bold">
+                    {dueCount === null ? '…' : dueCount}
+                    <span className="text-muted-foreground ml-2 text-sm font-normal">
+                      слов по плану
+                    </span>
+                  </p>
+                </div>
+              )}
+              <p className="text-muted-foreground max-w-52 text-xs sm:text-right">
                 Если слов по плану меньше размера сессии — доберём новые автоматически.
               </p>
             </div>
