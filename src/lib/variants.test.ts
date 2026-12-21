@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import type { SeedWord, Word } from '@/types';
+import { SEED_WORDS } from '@/data/words';
+import { buildVariants } from './variants';
+
+const pool: Word[] = SEED_WORDS.map((w: SeedWord) => ({ ...w, created_at: 0 }));
+const stableRandom = () => 0.5;
+
+function byPrimary(primary: string): Word {
+  const word = pool.find((w) => w.english_primary === primary);
+  if (!word) throw new Error(`нет слова ${primary}`);
+  return word;
+}
+
+describe('buildVariants — варианты ответа RU→EN', () => {
+  it('всегда 4 варианта, включая правильный', () => {
+    const word = byPrimary('delay');
+    const variants = buildVariants(word, pool, stableRandom);
+
+    expect(variants).toHaveLength(4);
+    expect(new Set(variants).size).toBe(4); // уникальны
+    expect(variants).toContain('delay');
+  });
+
+  it('для A1-слова дистракторы — только из A1', () => {
+    const word = byPrimary('delay'); // A1
+    const variants = buildVariants(word, pool, stableRandom);
+    const levels = new Set(variants.filter((v) => v !== 'delay').map((v) => byPrimary(v).level));
+
+    expect(levels).toEqual(new Set(['A1']));
+  });
+
+  it('для A2-слова дистракторы — из A1 и/или A2 (не выше)', () => {
+    const word = byPrimary('give up'); // A2
+    const variants = buildVariants(word, pool, stableRandom);
+    const levels = new Set(variants.filter((v) => v !== 'give up').map((v) => byPrimary(v).level));
+
+    expect(levels.size).toBeGreaterThan(0);
+    for (const level of levels) expect(['A1', 'A2']).toContain(level);
+  });
+
+  it('дистракторы не содержат само слово и не дублируются', () => {
+    const word = byPrimary('borrow');
+    const variants = buildVariants(word, pool, stableRandom);
+
+    expect(variants.filter((v) => v === 'borrow')).toHaveLength(1);
+    expect(new Set(variants).size).toBe(4);
+  });
+
+  it('для пар-сёстров дистрактором может стать партнёр (lend для borrow)', () => {
+    const word = byPrimary('borrow');
+    const seen = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      buildVariants(word, pool, () => (i + 1) / 31).forEach((v) => seen.add(v));
+    }
+    expect(seen.has('lend')).toBe(true); // за 30 прогонов партнёр встречается
+  });
+});
